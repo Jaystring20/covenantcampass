@@ -168,7 +168,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function StyleCompare({ title, dims, a, b, me, them, dA, dB, max, note }: {
   title: string; dims: Dim[]; a: Scored; b: Scored; me: string; them: string; max: number; note?: string[];
-  dA: { question: string; answer?: string }[]; dB: { question: string; answer?: string }[];
+  dA: { question: string; answer: string | undefined }[]; dB: { question: string; answer: string | undefined }[];
 }) {
   return (
     <div className="rounded-3xl bg-card p-6 shadow-soft">

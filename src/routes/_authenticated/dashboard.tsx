@@ -32,7 +32,7 @@ function Onboarding() {
     setBusy(true);
     const { error } = await fn();
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     localStorage.removeItem("pendingInvite");
     qc.invalidateQueries();
   }
@@ -79,7 +79,7 @@ function Dashboard() {
 
   async function toggleReady(next: boolean) {
     const { error } = await supabase.rpc("set_ready_to_reveal", { _ready: next });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["couple"] });
   }
 
