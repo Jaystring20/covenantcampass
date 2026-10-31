@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import "@lovable.dev/cloud-auth-js/styles.css";
 import { Button } from "@/components/ui/button";
@@ -65,9 +65,11 @@ function AuthPage() {
   }
 
   // returning from OAuth redirect: forward signed-in users
-  if (typeof window !== "undefined") {
+  useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/dashboard" }); });
-  }
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => { if (session) navigate({ to: "/dashboard" }); });
+    return () => data.subscription.unsubscribe();
+  }, [navigate]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-warm px-4">
