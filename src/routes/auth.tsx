@@ -66,6 +66,8 @@ function AuthPage() {
 
   // returning from OAuth redirect: forward signed-in users
   useEffect(() => {
+    const invite = new URLSearchParams(window.location.search).get("invite");
+    if (invite) localStorage.setItem("pendingInvite", invite.toUpperCase());
     void supabase.auth.getSession().then(({ data }) => { if (data.session) navigate({ to: "/dashboard" }); });
     const { data } = supabase.auth.onAuthStateChange((_e, session) => { if (session) navigate({ to: "/dashboard" }); });
     return () => data.subscription.unsubscribe();

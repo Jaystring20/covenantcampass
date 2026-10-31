@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Check, Copy, Lock, Sparkles, Unlock } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
@@ -27,11 +27,13 @@ function Onboarding() {
   const [stage, setStage] = useState<string>("engaged");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { const c = localStorage.getItem("pendingInvite"); if (c) setCode(c); }, []);
   async function run(fn: () => PromiseLike<{ error: { message: string } | null }>) {
     setBusy(true);
     const { error } = await fn();
     setBusy(false);
     if (error) return toast.error(error.message);
+    localStorage.removeItem("pendingInvite");
     qc.invalidateQueries();
   }
   return (
