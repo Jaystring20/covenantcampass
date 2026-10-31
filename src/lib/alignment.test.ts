@@ -16,15 +16,15 @@ describe("alignment rules", () => {
   it("forced-choice adds one point per selection", () => {
     const s = scoreForced(LOVE_DIMS_KEYS, { a: "time", b: "time", c: "words" });
     expect(s.primary).toBe("time");
-    expect(s.scores.time).toBe(2);
+    expect(s.scores["time"]).toBe(2);
   });
 
   it("flags Wheel of Life domains that differ by 3+", () => {
     const wheel = (sat: number) => ({ domains: [{ id: "1", name: "Rest", satisfaction: sat, importance: 5 }] });
     const r = buildAlignment({ name: "A", answers: { wheel: wheel(8) } }, { name: "B", answers: { wheel: wheel(5) } });
-    expect(r.wheel[0].flagged).toBe(true);
+    expect(r.wheel[0]!.flagged).toBe(true);
     const r2 = buildAlignment({ name: "A", answers: { wheel: wheel(8) } }, { name: "B", answers: { wheel: wheel(6) } });
-    expect(r2.wheel[0].flagged).toBe(false);
+    expect(r2.wheel[0]!.flagged).toBe(false);
   });
 
   it("detects Spender/Saver friction", () => {

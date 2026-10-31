@@ -17,7 +17,7 @@ export function ForcedModule({ kind, initial, locked, onChange, onComplete }: Mo
   const dialectQs = cfg.dialects.filter((q) => q.dim && top.includes(q.dim));
 
   if (idx < cfg.pairs.length) {
-    const p = cfg.pairs[idx];
+    const p = cfg.pairs[idx]!;
     const pick = (dim: string) => {
       if (locked) return;
       update({ ...a, choices: { ...a.choices, [p.id]: dim } });

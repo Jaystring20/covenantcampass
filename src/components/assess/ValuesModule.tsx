@@ -35,7 +35,7 @@ export function ValuesModule({ initial, locked, onChange, onComplete }: ModulePr
       </div>
     );
 
-  const move = (i: number, dir: -1 | 1) => { const t = [...top5]; [t[i], t[i + dir]] = [t[i + dir], t[i]]; commit(shortlist, t); };
+  const move = (i: number, dir: -1 | 1) => { const t = [...top5]; [t[i], t[i + dir]] = [t[i + dir]!, t[i]!]; commit(shortlist, t); };
   return (
     <div>
       <h2 className="text-xl font-semibold">Step 2 · Pick and order your top 5</h2>

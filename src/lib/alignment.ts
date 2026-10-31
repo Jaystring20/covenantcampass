@@ -46,8 +46,8 @@ export function buildAlignment(me: Person, partner: Person) {
   const strengths: string[] = [];
 
   /* Wheel */
-  const wA = (me.answers.wheel as WheelAnswers | undefined)?.domains ?? [];
-  const wB = (partner.answers.wheel as WheelAnswers | undefined)?.domains ?? [];
+  const wA = (me.answers["wheel"] as WheelAnswers | undefined)?.domains ?? [];
+  const wB = (partner.answers["wheel"] as WheelAnswers | undefined)?.domains ?? [];
   const names = Array.from(new Set([...wA, ...wB].map((d) => d.name.trim())));
   const wheel = names.map((name) => {
     const a = wA.find((d) => d.name.trim().toLowerCase() === name.toLowerCase());
@@ -69,10 +69,10 @@ export function buildAlignment(me: Person, partner: Person) {
   });
 
   /* Values */
-  const vA = (me.answers.values as ValuesAnswers | undefined) ?? { shortlist: [], top5: [] };
-  const vB = (partner.answers.values as ValuesAnswers | undefined) ?? { shortlist: [], top5: [] };
+  const vA = (me.answers["values"] as ValuesAnswers | undefined) ?? { shortlist: [], top5: [] };
+  const vB = (partner.answers["values"] as ValuesAnswers | undefined) ?? { shortlist: [], top5: [] };
   const pA = valuePoints(vA.top5), pB = valuePoints(vB.top5);
-  const sharedTop = vA.top5.filter((v) => vB.top5.includes(v)).map((v) => ({ value: v, points: pA[v] + pB[v] })).sort((a, b) => b.points - a.points);
+  const sharedTop = vA.top5.filter((v) => vB.top5.includes(v)).map((v) => ({ value: v, points: pA[v]! + pB[v]! })).sort((a, b) => b.points - a.points);
   const sharedShortlist = vA.shortlist.filter((v) => vB.shortlist.includes(v) && !sharedTop.some((s) => s.value === v));
   const onlyMine = vA.top5.filter((v) => !vB.shortlist.includes(v));
   const onlyTheirs = vB.top5.filter((v) => !vA.shortlist.includes(v));

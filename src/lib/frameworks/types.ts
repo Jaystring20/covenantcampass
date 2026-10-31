@@ -16,9 +16,9 @@ export function opts(...labels: string[]) {
 
 export function buildPairs(prefix: string, dims: string[], bank: Record<string, string[]>, rounds: number): ForcedPair[] {
   const combos: [string, string][] = [];
-  for (let i = 0; i < dims.length; i++) for (let j = i + 1; j < dims.length; j++) combos.push([dims[i], dims[j]]);
+  for (let i = 0; i < dims.length; i++) for (let j = i + 1; j < dims.length; j++) combos.push([dims[i]!, dims[j]!]);
   const used: Record<string, number> = {};
-  const next = (d: string) => bank[d][(used[d] = (used[d] ?? -1) + 1) % bank[d].length];
+  const next = (d: string) => { const b = bank[d]!; used[d] = (used[d] ?? -1) + 1; return b[used[d] % b.length]!; };
   const pairs: ForcedPair[] = [];
   for (let r = 0; r < rounds; r++) {
     combos.forEach(([x, y], ci) => {
@@ -27,5 +27,5 @@ export function buildPairs(prefix: string, dims: string[], bank: Record<string, 
     });
   }
   // shuffle deterministically so the same pairing doesn't repeat back-to-back (7 is coprime to 20 and 30)
-  return pairs.map((_, i) => pairs[(i * 7) % pairs.length]);
+  return pairs.map((_, i) => pairs[(i * 7) % pairs.length]!);
 }

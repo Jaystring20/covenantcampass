@@ -42,14 +42,14 @@ export const LIKERT_LABELS = ["Strongly disagree", "Disagree", "Neutral", "Agree
 export type Scored = { scores: Record<string, number>; ranked: string[]; primary: string; secondary: string };
 
 function rank(scores: Record<string, number>): Scored {
-  const ranked = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
-  return { scores, ranked, primary: ranked[0], secondary: ranked[1] };
+  const ranked = Object.keys(scores).sort((a, b) => scores[b]! - scores[a]!);
+  return { scores, ranked, primary: ranked[0]!, secondary: ranked[1]! };
 }
 
 /** Forced-choice: each selection adds a point to its category. */
 export function scoreForced(dims: Dim[], choices: Record<string, string>): Scored {
   const s: Record<string, number> = Object.fromEntries(dims.map((d) => [d.key, 0]));
-  Object.values(choices ?? {}).forEach((k) => { if (k in s) s[k] += 1; });
+  Object.values(choices ?? {}).forEach((k) => { if (k in s) s[k] = s[k]! + 1; });
   return rank(s);
 }
 
