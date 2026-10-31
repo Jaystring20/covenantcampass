@@ -183,7 +183,7 @@ function StyleCompare({ title, dims, a, b, me, them, dA, dB, max, note }: {
               {p.s.ranked.map((k) => (
                 <div key={k} className="flex items-center gap-2 text-xs">
                   <span className="w-28 shrink-0 truncate">{dims.find((d) => d.key === k)?.short}</span>
-                  <div className="h-2 flex-1 rounded-full bg-background"><div className={cn("h-full rounded-full", p.c)} style={{ width: `${Math.min(100, (p.s.scores[k] / max) * 100)}%` }} /></div>
+                  <div className="h-2 flex-1 rounded-full bg-background"><div className={cn("h-full rounded-full", p.c)} style={{ width: `${Math.min(100, ((p.s.scores[k] ?? 0) / max) * 100)}%` }} /></div>
                   <span className="w-6 text-right">{p.s.scores[k]}</span>
                 </div>
               ))}

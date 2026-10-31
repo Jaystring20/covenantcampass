@@ -59,7 +59,7 @@ function AuthPage() {
 
   async function social(provider: "google" | "lovable") {
     const res = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/auth" });
-    if (res.error) return toast.error(res.error.message ?? "Sign-in failed");
+    if (res.error) { toast.error(res.error.message ?? "Sign-in failed"); return; }
     if (res.redirected) return;
     navigate({ to: "/dashboard" });
   }
