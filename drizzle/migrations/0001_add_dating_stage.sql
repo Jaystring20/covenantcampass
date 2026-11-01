@@ -1,0 +1,2 @@
+ALTER TABLE public.couples DROP CONSTRAINT IF EXISTS couples_stage_check;
+ALTER TABLE public.couples ADD CONSTRAINT couples_stage_check CHECK (stage = ANY (ARRAY['dating','courting','engaged','married']));
