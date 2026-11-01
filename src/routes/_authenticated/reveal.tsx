@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { coupleQuery } from "@/hooks/use-couple";
 import { buildAlignment } from "@/lib/alignment";
+import { stageGuide } from "@/lib/stage-guide";
 import { dimLabel, type Dim, type Scored } from "@/lib/frameworks";
 import { cn } from "@/lib/utils";
 
@@ -150,7 +151,20 @@ function RevealPage() {
               </article>
             ))}
           </div>
-          <p className="mt-10 text-xs text-muted-foreground">These prompts describe tendencies — they aren't a diagnosis. If conversations feel stuck or unsafe, consider a counselor, pastor or mentor.</p>
+          {(() => {
+            const g = stageGuide(c.couple?.stage);
+            return (
+              <div className="mt-10 rounded-3xl bg-warm p-6 shadow-soft">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">For your stage · {g.label}</p>
+                <h3 className="mt-2 text-xl font-semibold">{g.focus}</h3>
+                <ul className="mt-4 space-y-2">
+                  {g.questions.map((q) => <li key={q} className="flex gap-2"><MessageCircle className="mt-1 h-4 w-4 shrink-0 text-primary" />{q}</li>)}
+                </ul>
+                <p className="mt-4 rounded-xl bg-card p-4 text-sm"><strong>Next step:</strong> {g.nextStep}</p>
+              </div>
+            );
+          })()}
+          <p className="mt-10 text-xs text-muted-foreground">These prompts describe tendencies — they aren't a diagnosis. This is a tool for clarity, not a replacement for the Holy Spirit, your pastor or a counselor.</p>
         </section>
       )}
 
