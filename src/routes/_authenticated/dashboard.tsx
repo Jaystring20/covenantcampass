@@ -17,9 +17,14 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 const STAGES = [
-  { id: "courting", label: "Courting", d: "Getting to know each other seriously" },
-  { id: "engaged", label: "Engaged", d: "Preparing for marriage" },
-  { id: "married", label: "Married", d: "Planning the next chapter" },
+  { id: "dating", label: "Intentional Dating", d: "Exploring with purpose — no commitment yet. Focus: are we aligned on faith, values and non-negotiables?",
+    when: "You're here if you're getting to know each other seriously but haven't verbally agreed to pursue marriage." },
+  { id: "courting", label: "Courtship", d: "A mutual, spoken decision to discern marriage together, often with accountability.",
+    when: "You've moved here once you've both said “we are pursuing marriage” and invited a mentor, pastor or family in." },
+  { id: "engaged", label: "Engaged", d: "Committed to marry. Focus: preparing for covenant — roles, money, family, conflict.",
+    when: "You've agreed to marry and are preparing for the wedding and life after it." },
+  { id: "married", label: "Married", d: "Stewarding your covenant. Focus: renewal, shared vision and friction points.",
+    when: "You're married and want to realign and plan your next chapter." },
 ] as const;
 
 function Onboarding() {
@@ -40,15 +45,17 @@ function Onboarding() {
     <div className="grid gap-6 md:grid-cols-2">
       <section className="rounded-3xl bg-card p-8 shadow-soft">
         <h2 className="text-2xl font-semibold">Create your couple space</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Where are you in your relationship?</p>
+        <p className="mt-1 text-sm text-muted-foreground">Where are you in your relationship? Be honest — this shapes the questions you'll get.</p>
         <div className="mt-5 space-y-2">
           {STAGES.map((s) => (
             <button key={s.id} onClick={() => setStage(s.id)}
               className={`w-full rounded-xl border p-4 text-left transition ${stage === s.id ? "border-primary bg-accent" : "border-border hover:bg-muted"}`}>
               <div className="font-semibold">{s.label}</div><div className="text-sm text-muted-foreground">{s.d}</div>
+              {stage === s.id && <div className="mt-2 text-xs italic text-muted-foreground">{s.when}</div>}
             </button>
           ))}
         </div>
+        <p className="mt-4 text-xs text-muted-foreground">Moving from dating to courtship is a spoken, mutual decision — not a feeling. Covenant Compass is a guide to bring clarity; it doesn't replace the Holy Spirit, your pastors or counsellors.</p>
         <Button className="mt-6 w-full" disabled={busy} onClick={() => run(() => supabase.rpc("create_couple", { _stage: stage }))}>Create & get invite code</Button>
       </section>
       <section className="rounded-3xl bg-card p-8 shadow-soft">
