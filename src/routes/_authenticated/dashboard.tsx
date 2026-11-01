@@ -99,7 +99,7 @@ function Dashboard() {
           <div className="mt-8"><Onboarding /></div>
         ) : (
           <>
-            <p className="mt-2 text-muted-foreground capitalize">{couple.stage} · {partner ? `with ${partnerName}` : "waiting for your partner"}</p>
+            <p className="mt-2 text-muted-foreground capitalize">{couple.stage === "dating" ? "Intentional dating" : couple.stage === "courting" ? "Courtship" : couple.stage} · {partner ? `with ${partnerName}` : "waiting for your partner"}</p>
 
             {!partner && (
               <section className="mt-8 rounded-3xl bg-warm p-8 shadow-soft">
