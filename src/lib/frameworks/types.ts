@@ -1,4 +1,4 @@
-export type ModuleId = "wheel" | "values" | "love" | "apology" | "money" | "conflict";
+export type ModuleId = "wheel" | "values" | "love" | "apology" | "money" | "conflict" | "vision";
 export type Dim = { key: string; label: string; short: string; description: string };
 export type ChoiceOption = { id: string; label: string };
 export type Layer2Q = { id: string; dim?: string; text: string; options: ChoiceOption[] };

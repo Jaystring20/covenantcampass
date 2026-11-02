@@ -13,6 +13,7 @@ export const MODULES: { id: ModuleId; title: string; blurb: string; minutes: num
   { id: "apology", title: "Apology Languages", blurb: "Discover what helps an apology truly land for you.", minutes: 6 },
   { id: "money", title: "Money Personality", blurb: "How you think, feel and act around money.", minutes: 6 },
   { id: "conflict", title: "Conflict Style", blurb: "How you move through disagreement, and how you repair.", minutes: 5 },
+  { id: "vision", title: "Vision & Strengths", blurb: "Write your personal vision, and name the strengths you see in your partner.", minutes: 10 },
 ];
 export const MODULE_IDS = MODULES.map((m) => m.id);
 export const moduleTitle = (id: string) => MODULES.find((m) => m.id === id)?.title ?? id;
