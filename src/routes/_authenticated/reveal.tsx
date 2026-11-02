@@ -9,11 +9,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { coupleQuery } from "@/hooks/use-couple";
 import { buildAlignment } from "@/lib/alignment";
 import { stageGuide } from "@/lib/stage-guide";
+import { VISION_FIELDS, type VisionAnswers } from "@/lib/frameworks/vision";
 import { dimLabel, type Dim, type Scored } from "@/lib/frameworks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/reveal")({
-  head: () => ({ meta: [{ title: "Our reveal — Together" }, { name: "description", content: "Your combined results, revealed together." }] }),
+  head: () => ({ meta: [{ title: "Our reveal — Covenant Compass" }, { name: "description", content: "Your combined results, revealed together." }] }),
   component: RevealPage,
 });
 
@@ -54,6 +55,9 @@ function RevealPage() {
   if (!result || !c) return <Shell><p className="text-muted-foreground">Opening your results…</p></Shell>;
   const me = c.me?.display_name ?? "You";
   const them = c.partnerProfile?.display_name ?? "Partner";
+  const visionOf = (uid: string) => revealed.data?.find((r) => r.user_id === uid && r.module === "vision")?.answers as VisionAnswers | undefined;
+  const myVision = visionOf(c.user.id);
+  const theirVision = c.partner ? visionOf(c.partner.user_id) : undefined;
 
   return (
     <Shell>
@@ -86,6 +90,17 @@ function RevealPage() {
               {result.sharedShortlist.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Filled: in both your top 5. Outlined: on both your shortlists.</p>}
             </div>
           )}
+          {(myVision?.strengths?.length || theirVision?.strengths?.length) ? (
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              {[{ by: them, to: me, v: theirVision, t: "text-partner" }, { by: me, to: them, v: myVision, t: "text-primary" }].map((x) => x.v?.strengths?.length ? (
+                <div key={x.by} className="rounded-3xl bg-card p-6 shadow-soft">
+                  <p className="text-sm text-muted-foreground">What {x.by} sees in {x.to}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">{x.v.strengths.map((s) => <span key={s} className={cn("rounded-full bg-muted px-3 py-1.5 text-sm font-medium", x.t)}>{s}</span>)}</div>
+                  {x.v.strengthNote && <p className="mt-3 italic text-muted-foreground">“{x.v.strengthNote}”</p>}
+                </div>
+              ) : null)}
+            </div>
+          ) : null}
           <h2 className="mt-10 text-2xl font-semibold">Your strengths together</h2>
           <ul className="mt-4 grid gap-3 md:grid-cols-2">
             {result.strengths.map((s) => (
@@ -125,6 +140,22 @@ function RevealPage() {
               </tbody>
             </table>
           </div>
+          {(myVision || theirVision) && (
+            <div className="rounded-3xl bg-card p-6 shadow-soft">
+              <h2 className="text-2xl font-semibold">Personal visions</h2>
+              <div className="mt-4 space-y-5">
+                {VISION_FIELDS.map((f) => (
+                  <div key={f.id}>
+                    <p className="font-medium">{f.label}</p>
+                    <div className="mt-2 grid gap-3 md:grid-cols-2">
+                      <p className="whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm"><span className="block text-xs text-primary">{me}</span>{myVision?.fields?.[f.id] || "–"}</p>
+                      <p className="whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm"><span className="block text-xs text-partner">{them}</span>{theirVision?.fields?.[f.id] || "–"}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <StyleCompare title="Love Languages" dims={result.love.dims} a={result.love.me} b={result.love.them} me={me} them={them} dA={result.love.myDialects} dB={result.love.theirDialects} max={12} />
           <StyleCompare title="Apology Languages" dims={result.apology.dims} a={result.apology.me} b={result.apology.them} me={me} them={them} dA={result.apology.myDialects} dB={result.apology.theirDialects} max={8} note={result.apologyFlags} />
           <StyleCompare title="Money Personality" dims={result.money.dims} a={result.money.me} b={result.money.them} me={me} them={them} dA={result.money.myL2} dB={result.money.theirL2} max={5} />

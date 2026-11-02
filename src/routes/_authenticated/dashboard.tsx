@@ -168,7 +168,7 @@ function Dashboard() {
                     <Button size="lg" disabled={myDone < TOTAL_MODULES} onClick={() => toggleReady(true)}>Ready to Reveal</Button>
                   )}
                 </div>
-                {!iReady && myDone < TOTAL_MODULES && <p className="mt-3 text-xs text-muted-foreground">Finish all six assessments to enable this.</p>}
+                {!iReady && myDone < TOTAL_MODULES && <p className="mt-3 text-xs text-muted-foreground">Finish all assessments to enable this.</p>}
               </section>
             )}
           </>

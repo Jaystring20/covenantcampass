@@ -9,6 +9,7 @@ import { WheelModule } from "@/components/assess/WheelModule";
 import { ValuesModule } from "@/components/assess/ValuesModule";
 import { ForcedModule } from "@/components/assess/ForcedModule";
 import { LikertModule } from "@/components/assess/LikertModule";
+import { VisionModule } from "@/components/assess/VisionModule";
 
 export const Route = createFileRoute("/_authenticated/assess/$module")({
   beforeLoad: ({ params }) => { if (!MODULE_IDS.includes(params.module as ModuleId)) throw notFound(); },
@@ -52,6 +53,7 @@ function AssessPage() {
           {!c || resp.isLoading ? <p className="text-muted-foreground">Loading…</p> :
             module === "wheel" ? <WheelModule key={module} {...props} /> :
             module === "values" ? <ValuesModule key={module} {...props} /> :
+            module === "vision" ? <VisionModule key={module} {...props} /> :
             module === "love" || module === "apology" ? <ForcedModule key={module} kind={module} {...props} /> :
             <LikertModule key={module} kind={module} {...props} />}
         </div>
