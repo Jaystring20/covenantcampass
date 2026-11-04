@@ -73,7 +73,8 @@ function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iW
   const qc = useQueryClient();
   const g = GRADUATION[stage]!;
   const [ticks, setTicks] = useState<Record<number, boolean>>({});
-  const all = g.checklist.every((_, i) => ticks[i]);
+  const tickedCount = g.checklist.filter((_, i) => iWant || ticks[i]).length;
+  const all = tickedCount === g.checklist.length;
   async function send(want: boolean) {
     const { data, error } = await supabase.rpc("request_graduation", { _want: want });
     if (error) { toast.error(error.message); return; }
@@ -81,10 +82,16 @@ function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iW
     qc.invalidateQueries();
   }
   return (
-    <section className="mt-8 rounded-3xl bg-card p-8 shadow-soft">
-      <h2 className="text-2xl font-semibold">Ready for the next step: {g.nextLabel}?</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Moving forward is a decision you make together. Both of you tick the checklist and tap below. When you both have, new assessments open and your reveal starts fresh for the new stage.</p>
-      <ul className="mt-5 space-y-3">
+    <section className="mt-8 rounded-3xl border-2 border-primary/30 bg-warm p-6 shadow-soft md:p-8">
+      <p className="text-xs font-semibold uppercase tracking-widest text-primary">Milestone</p>
+      <h2 className="mt-1 text-2xl font-semibold md:text-3xl">Ready to move on to {g.nextLabel}?</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Go through the checklist together, then each of you taps the button. Nothing changes until you've both tapped. Once you have, new assessments open for the next stage.</p>
+
+      <div className="mt-6 flex items-center justify-between text-sm">
+        <span className="font-medium">Your checklist</span>
+        <span className="text-muted-foreground">{tickedCount} of {g.checklist.length} ticked</span>
+      </div>
+      <ul className="mt-3 space-y-3">
         {g.checklist.map((item, i) => (
           <li key={i} className="flex items-start gap-3">
             <Checkbox id={`g${i}`} checked={iWant || !!ticks[i]} disabled={iWant} onCheckedChange={(v) => setTicks({ ...ticks, [i]: !!v })} />
@@ -92,13 +99,20 @@ function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iW
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
-        {iWant ? <Button variant="outline" onClick={() => send(false)}>Not yet after all</Button>
-          : <Button disabled={!all} onClick={() => send(true)}>We're ready to move to {g.nextLabel}</Button>}
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {iWant ? (
+          <Button variant="outline" onClick={() => send(false)}>Not yet after all</Button>
+        ) : (
+          <Button size="lg" disabled={!all} onClick={() => send(true)}>We're ready to move to {g.nextLabel}</Button>
+        )}
+        {!iWant && !all && <span className="text-xs text-muted-foreground">Tick every item to enable this.</span>}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-6 text-sm">
         <span className={iWant ? "font-semibold text-success" : "text-muted-foreground"}>{iWant ? "✓ You're ready" : "You: not yet"}</span>
         <span className={theyWant ? "font-semibold text-success" : "text-muted-foreground"}>{theyWant ? `✓ ${partnerName} is ready` : `${partnerName}: not yet`}</span>
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">This is a guide for clarity, not a replacement for the Holy Spirit, your pastor or a counselor.</p>
+      <p className="mt-5 text-xs text-muted-foreground">This is a guide for clarity, not a replacement for the Holy Spirit, your pastor or a counselor.</p>
     </section>
   );
 }
@@ -186,6 +200,10 @@ function Dashboard() {
               </ul>
             </section>
 
+            {partner && GRADUATION[couple.stage] && (
+              <Graduation key={couple.stage} stage={couple.stage} iWant={!!myMember?.wants_to_graduate} theyWant={!!partner.wants_to_graduate} partnerName={partnerName} />
+            )}
+
             {partner && (
               <section className="mt-8 rounded-3xl bg-warm p-8 text-center shadow-soft">
                 <Sparkles className="mx-auto h-8 w-8 text-primary" />
@@ -209,9 +227,6 @@ function Dashboard() {
                 </div>
                 {!iReady && myDone < TOTAL_MODULES && <p className="mt-3 text-xs text-muted-foreground">Finish all assessments to enable this.</p>}
               </section>
-            )}
-            {partner && GRADUATION[couple.stage] && (
-              <Graduation stage={couple.stage} iWant={!!(myMember as any)?.wants_to_graduate} theyWant={!!(partner as any)?.wants_to_graduate} partnerName={partnerName} />
             )}
           </>
         )}
