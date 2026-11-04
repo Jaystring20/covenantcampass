@@ -70,3 +70,27 @@ export function valuePoints(top5: string[]): Record<string, number> {
 }
 
 export const dimLabel = (dims: Dim[], key: string) => dims.find((d) => d.key === key)?.label ?? key;
+
+/** Assessments unlock progressively as a couple graduates. Must match public.stage_modules() in the database. */
+export const STAGE_ORDER = ["dating", "courting", "engaged", "married"] as const;
+export function stageModules(stage: string | null | undefined): ModuleId[] {
+  if (stage === "dating") return ["wheel", "values", "vision"];
+  if (stage === "courting") return ["wheel", "values", "vision", "love", "apology", "conflict"];
+  return ["wheel", "values", "vision", "love", "apology", "conflict", "money"];
+}
+export const GRADUATION: Record<string, { next: string; nextLabel: string; checklist: string[] }> = {
+  dating: { next: "courting", nextLabel: "Courtship", checklist: [
+    "We've both said out loud that we are pursuing marriage together",
+    "We have peace about this after praying, separately and together",
+    "Our non-negotiables are clear and we're aligned on them",
+    "A pastor, mentor or family member we trust knows and affirms this" ] },
+  courting: { next: "engaged", nextLabel: "Engaged", checklist: [
+    "We've talked through our biggest gaps with a mentor or counselor",
+    "We agree on roles, children and extended family expectations",
+    "We know how we each handle conflict and how we repair",
+    "We've agreed to marry" ] },
+  engaged: { next: "married", nextLabel: "Married", checklist: [
+    "We've finished premarital counseling",
+    "We have a written first-year budget and giving plan",
+    "We're married" ] },
+};

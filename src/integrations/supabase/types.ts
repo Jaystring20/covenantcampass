@@ -44,18 +44,21 @@ export type Database = {
           joined_at: string
           ready_to_reveal: boolean
           user_id: string
+          wants_to_graduate: boolean
         }
         Insert: {
           couple_id: string
           joined_at?: string
           ready_to_reveal?: boolean
           user_id: string
+          wants_to_graduate?: boolean
         }
         Update: {
           couple_id?: string
           joined_at?: string
           ready_to_reveal?: boolean
           user_id?: string
+          wants_to_graduate?: boolean
         }
         Relationships: [
           {
@@ -126,6 +129,7 @@ export type Database = {
       create_couple: { Args: { _stage: string }; Returns: string }
       join_couple: { Args: { _code: string }; Returns: string }
       my_couple_id: { Args: never; Returns: string }
+      request_graduation: { Args: { _want: boolean }; Returns: string }
       revealed_responses: {
         Args: never
         Returns: {
@@ -135,6 +139,7 @@ export type Database = {
         }[]
       }
       set_ready_to_reveal: { Args: { _ready: boolean }; Returns: undefined }
+      stage_modules: { Args: { _stage: string }; Returns: string[] }
     }
     Enums: {
       [_ in never]: never

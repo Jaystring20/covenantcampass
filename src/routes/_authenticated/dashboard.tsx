@@ -8,8 +8,9 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { MODULES } from "@/lib/frameworks";
-import { completedCount, coupleQuery, progressQuery, statusFor, TOTAL_MODULES } from "@/hooks/use-couple";
+import { GRADUATION, MODULES, stageModules } from "@/lib/frameworks";
+import { Checkbox } from "@/components/ui/checkbox";
+import { coupleQuery, progressQuery, statusFor } from "@/hooks/use-couple";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Your couple space — Together" }, { name: "description", content: "Track both partners' private assessment progress." }] }),
@@ -68,6 +69,40 @@ function Onboarding() {
   );
 }
 
+function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iWant: boolean; theyWant: boolean; partnerName: string }) {
+  const qc = useQueryClient();
+  const g = GRADUATION[stage]!;
+  const [ticks, setTicks] = useState<Record<number, boolean>>({});
+  const all = g.checklist.every((_, i) => ticks[i]);
+  async function send(want: boolean) {
+    const { data, error } = await supabase.rpc("request_graduation", { _want: want });
+    if (error) { toast.error(error.message); return; }
+    if (data === g.next) toast.success(`Congratulations, you've moved to ${g.nextLabel}! New assessments are unlocked.`);
+    qc.invalidateQueries();
+  }
+  return (
+    <section className="mt-8 rounded-3xl bg-card p-8 shadow-soft">
+      <h2 className="text-2xl font-semibold">Ready for the next step: {g.nextLabel}?</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Moving forward is a decision you make together. Both of you tick the checklist and tap below. When you both have, new assessments open and your reveal starts fresh for the new stage.</p>
+      <ul className="mt-5 space-y-3">
+        {g.checklist.map((item, i) => (
+          <li key={i} className="flex items-start gap-3">
+            <Checkbox id={`g${i}`} checked={iWant || !!ticks[i]} disabled={iWant} onCheckedChange={(v) => setTicks({ ...ticks, [i]: !!v })} />
+            <label htmlFor={`g${i}`} className="text-sm">{item}</label>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
+        {iWant ? <Button variant="outline" onClick={() => send(false)}>Not yet after all</Button>
+          : <Button disabled={!all} onClick={() => send(true)}>We're ready to move to {g.nextLabel}</Button>}
+        <span className={iWant ? "font-semibold text-success" : "text-muted-foreground"}>{iWant ? "✓ You're ready" : "You: not yet"}</span>
+        <span className={theyWant ? "font-semibold text-success" : "text-muted-foreground"}>{theyWant ? `✓ ${partnerName} is ready` : `${partnerName}: not yet`}</span>
+      </div>
+      <p className="mt-4 text-xs text-muted-foreground">This is a guide for clarity, not a replacement for the Holy Spirit, your pastor or a counselor.</p>
+    </section>
+  );
+}
+
 function Dashboard() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery(coupleQuery);
@@ -76,8 +111,12 @@ function Dashboard() {
 
   if (isLoading || !data) return <div className="min-h-screen bg-background"><AppHeader /></div>;
   const { user, me, couple, partner, partnerProfile, myMember } = data;
-  const myDone = completedCount(progress, user.id);
-  const theirDone = completedCount(progress, partner?.user_id);
+  const mods = stageModules(couple?.stage);
+  const TOTAL_MODULES = mods.length;
+  const visible = MODULES.filter((m) => mods.includes(m.id));
+  const doneIn = (uid?: string) => visible.filter((m) => statusFor(progress, uid, m.id) === "completed").length;
+  const myDone = doneIn(user.id);
+  const theirDone = doneIn(partner?.user_id);
   const iReady = !!myMember?.ready_to_reveal;
   const theyReady = !!partner?.ready_to_reveal;
   const unlocked = iReady && theyReady;
@@ -126,7 +165,7 @@ function Dashboard() {
                 </div>
               </div>
               <ul className="mt-6 divide-y divide-border">
-                {MODULES.map((m) => {
+                {visible.map((m) => {
                   const mine = statusFor(progress, user.id, m.id);
                   return (
                     <li key={m.id} className="flex flex-wrap items-center gap-4 py-4">
@@ -153,7 +192,7 @@ function Dashboard() {
                 <h2 className="mt-3 text-3xl font-semibold">{unlocked ? "Your reveal is unlocked" : "Mutual reveal"}</h2>
                 <p className="mx-auto mt-2 max-w-lg text-muted-foreground">
                   {unlocked ? "Find a quiet moment together and open your results side by side."
-                    : "When you've both finished all six, each tap Ready to Reveal. Your answers lock and results open for both of you at once."}
+                    : "When you've both finished all your assessments, each tap Ready to Reveal. Your answers lock and results open for both of you at once."}
                 </p>
                 <div className="mt-5 flex justify-center gap-6 text-sm">
                   <span className={iReady ? "text-success font-semibold" : "text-muted-foreground"}>{iReady ? "✓ You're ready" : "You: not yet"}</span>
@@ -170,6 +209,9 @@ function Dashboard() {
                 </div>
                 {!iReady && myDone < TOTAL_MODULES && <p className="mt-3 text-xs text-muted-foreground">Finish all assessments to enable this.</p>}
               </section>
+            )}
+            {partner && GRADUATION[couple.stage] && (
+              <Graduation stage={couple.stage} iWant={!!(myMember as any)?.wants_to_graduate} theyWant={!!(partner as any)?.wants_to_graduate} partnerName={partnerName} />
             )}
           </>
         )}
