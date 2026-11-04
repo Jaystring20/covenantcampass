@@ -92,5 +92,5 @@ export const GRADUATION: Record<string, { next: string; nextLabel: string; check
   engaged: { next: "married", nextLabel: "Married", checklist: [
     "We've finished premarital counseling",
     "We have a written first-year budget and giving plan",
-    "We're married" ] },
+    "We've planned our wedding day and our first year together" ] },
 };
