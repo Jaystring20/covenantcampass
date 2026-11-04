@@ -1,13 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import "@lovable.dev/cloud-auth-js/styles.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Logo } from "@/components/AppHeader";
 
 export const Route = createFileRoute("/auth")({
@@ -57,11 +55,18 @@ function AuthPage() {
     }
   }
 
-  async function social(provider: "google" | "lovable") {
-    const res = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/auth" });
-    if (res.error) { toast.error(res.error.message ?? "Sign-in failed"); return; }
-    if (res.redirected) return;
-    navigate({ to: "/dashboard" });
+  // Starts Google OAuth through Supabase. The browser is redirected to Google and
+  // then back to /auth, where Supabase picks up the session from the URL.
+  async function signInWithGoogle() {
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/auth" },
+    });
+    if (error) {
+      toast.error(error.message || "Sign-in failed");
+      setBusy(false);
+    }
   }
 
   // returning from OAuth redirect: forward signed-in users
@@ -104,8 +109,7 @@ function AuthPage() {
             </form>
             <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
             <div className="space-y-3">
-              <Button variant="outline" className="w-full" onClick={() => social("google")}>Continue with Google</Button>
-              <button type="button" className="lovable-auth-button w-full" onClick={() => social("lovable")}>Continue with Lovable</button>
+              <Button variant="outline" className="w-full" disabled={busy} onClick={signInWithGoogle}>Continue with Google</Button>
             </div>
           </>
         )}
