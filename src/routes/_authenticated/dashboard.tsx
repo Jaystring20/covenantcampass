@@ -69,23 +69,56 @@ function Onboarding() {
   );
 }
 
-function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iWant: boolean; theyWant: boolean; partnerName: string }) {
+function Graduation({ coupleId, stage, iWant, theyWant, myTicked, partnerTicked, partnerName }: {
+  coupleId: string; stage: string; iWant: boolean; theyWant: boolean; myTicked: number; partnerTicked: number; partnerName: string;
+}) {
   const qc = useQueryClient();
   const g = GRADUATION[stage]!;
+  const storageKey = `graduation:${coupleId}:${stage}`;
   const [ticks, setTicks] = useState<Record<number, boolean>>({});
+
+  // Load this device's ticks, and make sure the shared count matches them.
+  useEffect(() => {
+    let saved: Record<number, boolean> = {};
+    try { saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}"); } catch { saved = {}; }
+    setTicks(saved);
+    const n = g.checklist.filter((_, i) => saved[i]).length;
+    if (n !== myTicked) {
+      void supabase.rpc("set_graduation_progress", { _ticked: n }).then(() => qc.invalidateQueries({ queryKey: ["couple"] }));
+    }
+    // Only on mount / stage change: myTicked comes from the server and would otherwise overwrite local edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
   const tickedCount = g.checklist.filter((_, i) => iWant || ticks[i]).length;
   const all = tickedCount === g.checklist.length;
+
+  function toggle(i: number, v: boolean) {
+    const next = { ...ticks, [i]: v };
+    setTicks(next);
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* storage unavailable: still share the count */ }
+    const n = g.checklist.filter((_, j) => next[j]).length;
+    void supabase.rpc("set_graduation_progress", { _ticked: n }).then(({ error }) => {
+      if (error) toast.error(error.message);
+      qc.invalidateQueries({ queryKey: ["couple"] });
+    });
+  }
+
   async function send(want: boolean) {
     const { data, error } = await supabase.rpc("request_graduation", { _want: want });
     if (error) { toast.error(error.message); return; }
-    if (data === g.next) toast.success(`Congratulations, you've moved to ${g.nextLabel}! New assessments are unlocked.`);
+    if (data === g.next) {
+      try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
+      toast.success(`Congratulations, you've moved to ${g.nextLabel}! New assessments are unlocked.`);
+    }
     qc.invalidateQueries();
   }
+
   return (
     <section className="mt-8 rounded-3xl border-2 border-primary/30 bg-warm p-6 shadow-soft md:p-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-primary">Milestone</p>
       <h2 className="mt-1 text-2xl font-semibold md:text-3xl">Ready to move on to {g.nextLabel}?</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Go through the checklist together, then each of you taps the button. Nothing changes until you've both tapped. Once you have, new assessments open for the next stage.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Go through the checklist together, then each of you taps the button. Nothing changes until you've both tapped. Your partner sees how many items you've ticked, not which ones. Once you've both tapped, new assessments open for the next stage.</p>
 
       <div className="mt-6 flex items-center justify-between text-sm">
         <span className="font-medium">Your checklist</span>
@@ -94,7 +127,7 @@ function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iW
       <ul className="mt-3 space-y-3">
         {g.checklist.map((item, i) => (
           <li key={i} className="flex items-start gap-3">
-            <Checkbox id={`g${i}`} checked={iWant || !!ticks[i]} disabled={iWant} onCheckedChange={(v) => setTicks({ ...ticks, [i]: !!v })} />
+            <Checkbox id={`g${i}`} checked={iWant || !!ticks[i]} disabled={iWant} onCheckedChange={(v) => toggle(i, !!v)} />
             <label htmlFor={`g${i}`} className="text-sm">{item}</label>
           </li>
         ))}
@@ -110,7 +143,9 @@ function Graduation({ stage, iWant, theyWant, partnerName }: { stage: string; iW
       </div>
       <div className="mt-4 flex flex-wrap gap-6 text-sm">
         <span className={iWant ? "font-semibold text-success" : "text-muted-foreground"}>{iWant ? "✓ You're ready" : "You: not yet"}</span>
-        <span className={theyWant ? "font-semibold text-success" : "text-muted-foreground"}>{theyWant ? `✓ ${partnerName} is ready` : `${partnerName}: not yet`}</span>
+        <span className={theyWant ? "font-semibold text-success" : "text-muted-foreground"}>
+          {theyWant ? `✓ ${partnerName} is ready` : `${partnerName}: ${partnerTicked} of ${g.checklist.length} ticked`}
+        </span>
       </div>
       <p className="mt-5 text-xs text-muted-foreground">This is a guide for clarity, not a replacement for the Holy Spirit, your pastor or a counselor.</p>
     </section>
@@ -201,7 +236,7 @@ function Dashboard() {
             </section>
 
             {partner && GRADUATION[couple.stage] && (
-              <Graduation key={couple.stage} stage={couple.stage} iWant={!!myMember?.wants_to_graduate} theyWant={!!partner.wants_to_graduate} partnerName={partnerName} />
+              <Graduation key={couple.stage} coupleId={couple.id} stage={couple.stage} iWant={!!myMember?.wants_to_graduate} theyWant={!!partner.wants_to_graduate} myTicked={myMember?.graduation_ticked ?? 0} partnerTicked={partner.graduation_ticked ?? 0} partnerName={partnerName} />
             )}
 
             {partner && (

@@ -42,12 +42,14 @@ export type Database = {
         Row: {
           couple_id: string
           joined_at: string
+          graduation_ticked: number
           ready_to_reveal: boolean
           user_id: string
           wants_to_graduate: boolean
         }
         Insert: {
           couple_id: string
+          graduation_ticked?: number
           joined_at?: string
           ready_to_reveal?: boolean
           user_id: string
@@ -55,6 +57,7 @@ export type Database = {
         }
         Update: {
           couple_id?: string
+          graduation_ticked?: number
           joined_at?: string
           ready_to_reveal?: boolean
           user_id?: string
@@ -130,6 +133,7 @@ export type Database = {
       join_couple: { Args: { _code: string }; Returns: string }
       my_couple_id: { Args: never; Returns: string }
       request_graduation: { Args: { _want: boolean }; Returns: string }
+      set_graduation_progress: { Args: { _ticked: number }; Returns: undefined }
       revealed_responses: {
         Args: never
         Returns: {
