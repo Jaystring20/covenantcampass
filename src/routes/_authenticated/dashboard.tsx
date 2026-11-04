@@ -207,6 +207,7 @@ function Dashboard() {
                 <div>
                   <h2 className="text-2xl font-semibold">Private assessments</h2>
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Lock className="h-3.5 w-3.5" /> Answers stay hidden. You only see each other's progress.</p>
+                  <Button asChild variant="link" size="sm" className="px-0"><Link to="/history">Growth history →</Link></Button>
                 </div>
                 <div className="flex gap-6 text-sm">
                   <div><span className="font-display text-2xl font-semibold text-primary">{myDone}/{TOTAL_MODULES}</span> you</div>
