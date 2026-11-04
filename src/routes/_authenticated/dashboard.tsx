@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { GRADUATION, MODULES, stageModules } from "@/lib/frameworks";
 import { Checkbox } from "@/components/ui/checkbox";
-import { completedCount, coupleQuery, progressQuery, statusFor } from "@/hooks/use-couple";
+import { coupleQuery, progressQuery, statusFor } from "@/hooks/use-couple";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Your couple space — Together" }, { name: "description", content: "Track both partners' private assessment progress." }] }),
