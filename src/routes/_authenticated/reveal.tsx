@@ -156,10 +156,10 @@ function RevealPage() {
               </div>
             </div>
           )}
-          <StyleCompare title="Love Languages" dims={result.love.dims} a={result.love.me} b={result.love.them} me={me} them={them} dA={result.love.myDialects} dB={result.love.theirDialects} max={12} />
-          <StyleCompare title="Apology Languages" dims={result.apology.dims} a={result.apology.me} b={result.apology.them} me={me} them={them} dA={result.apology.myDialects} dB={result.apology.theirDialects} max={8} note={result.apologyFlags} />
-          <StyleCompare title="Money Personality" dims={result.money.dims} a={result.money.me} b={result.money.them} me={me} them={them} dA={result.money.myL2} dB={result.money.theirL2} max={5} />
-          <StyleCompare title="Conflict Style" dims={result.conflict.dims} a={result.conflict.me} b={result.conflict.them} me={me} them={them} dA={result.conflict.myL2} dB={result.conflict.theirL2} max={5} />
+          {stageModules(c.couple?.stage).includes("love") && <StyleCompare title="Love Languages" dims={result.love.dims} a={result.love.me} b={result.love.them} me={me} them={them} dA={result.love.myDialects} dB={result.love.theirDialects} max={12} />}
+          {stageModules(c.couple?.stage).includes("apology") && <StyleCompare title="Apology Languages" dims={result.apology.dims} a={result.apology.me} b={result.apology.them} me={me} them={them} dA={result.apology.myDialects} dB={result.apology.theirDialects} max={8} note={result.apologyFlags} />}
+          {stageModules(c.couple?.stage).includes("money") && <StyleCompare title="Money Personality" dims={result.money.dims} a={result.money.me} b={result.money.them} me={me} them={them} dA={result.money.myL2} dB={result.money.theirL2} max={5} />}
+          {stageModules(c.couple?.stage).includes("conflict") && <StyleCompare title="Conflict Style" dims={result.conflict.dims} a={result.conflict.me} b={result.conflict.them} me={me} them={them} dA={result.conflict.myL2} dB={result.conflict.theirL2} max={5} />}
         </section>
       )}
 
