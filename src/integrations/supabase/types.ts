@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      assessment_history: {
+        Row: {
+          answers: Json
+          archived_at: string
+          completed_at: string
+          id: string
+          module: string
+          user_id: string
+        }
+        Insert: {
+          answers: Json
+          archived_at?: string
+          completed_at: string
+          id?: string
+          module: string
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          archived_at?: string
+          completed_at?: string
+          id?: string
+          module?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       assessment_responses: {
         Row: {
           answers: Json
@@ -134,6 +161,7 @@ export type Database = {
       my_couple_id: { Args: never; Returns: string }
       request_graduation: { Args: { _want: boolean }; Returns: string }
       set_graduation_progress: { Args: { _ticked: number }; Returns: undefined }
+      retake_assessment: { Args: { _module: string }; Returns: undefined }
       revealed_responses: {
         Args: never
         Returns: {
