@@ -1,8 +1,15 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Lock } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
 import { coupleQuery, useMyResponse } from "@/hooks/use-couple";
 import { MODULES, MODULE_IDS, type ModuleId } from "@/lib/frameworks";
 import { WheelModule } from "@/components/assess/WheelModule";
@@ -26,6 +33,28 @@ function AssessPage() {
   const { data: c } = useQuery(coupleQuery);
   const resp = useMyResponse<any>(module, c?.user.id);
   const locked = !!c?.myMember?.ready_to_reveal;
+  const qc = useQueryClient();
+  const [version, setVersion] = useState(0);
+  const [retaking, setRetaking] = useState(false);
+  const completed = resp.data?.status === "completed";
+
+  // Archive the completed answers to history, then start a blank pass.
+  async function retake() {
+    setRetaking(true);
+    try {
+      await resp.flush();
+      const { error } = await supabase.rpc("retake_assessment", { _module: module });
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["response", module] });
+      await qc.invalidateQueries({ queryKey: ["progress"] });
+      setVersion((v) => v + 1);
+      toast.success(`${meta.title} saved to your history. Start fresh when you're ready.`);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setRetaking(false);
+    }
+  }
 
   const props: ModuleProps<any> = {
     initial: resp.data?.answers,
@@ -49,13 +78,32 @@ function AssessPage() {
         <p className="mt-2 text-muted-foreground">{meta.blurb}</p>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" />
           {locked ? "Your answers are locked because you tapped Ready to Reveal." : "Private — saved as you go. Your partner can't see these answers."}</p>
+        {completed && !locked && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" size="sm" className="mt-4" disabled={retaking}><RotateCcw className="mr-2 h-4 w-4" /> Retake assessment</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Start {meta.title} again?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Your current answers will be saved to your history with today's date, then you'll start with a blank form. Your partner won't see either version.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep my answers</AlertDialogCancel>
+                <AlertDialogAction onClick={retake}>Yes, retake</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
         <div className="mt-8">
           {!c || resp.isLoading ? <p className="text-muted-foreground">Loading…</p> :
-            module === "wheel" ? <WheelModule key={module} {...props} /> :
-            module === "values" ? <ValuesModule key={module} {...props} /> :
-            module === "vision" ? <VisionModule key={module} {...props} /> :
-            module === "love" || module === "apology" ? <ForcedModule key={module} kind={module} {...props} /> :
-            <LikertModule key={module} kind={module} {...props} />}
+            module === "wheel" ? <WheelModule key={`${module}-${version}`} {...props} /> :
+            module === "values" ? <ValuesModule key={`${module}-${version}`} {...props} /> :
+            module === "vision" ? <VisionModule key={`${module}-${version}`} {...props} /> :
+            module === "love" || module === "apology" ? <ForcedModule key={`${module}-${version}`} kind={module} {...props} /> :
+            <LikertModule key={`${module}-${version}`} kind={module} {...props} />}
         </div>
       </main>
     </div>

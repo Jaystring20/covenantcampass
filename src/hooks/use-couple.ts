@@ -82,5 +82,5 @@ export function useMyResponse<T>(module: ModuleId, userId: string | undefined) {
   }, [flush]);
 
   useEffect(() => () => { void flush().catch(() => {}); }, [flush]);
-  return { ...q, save };
+  return { ...q, save, flush };
 }
