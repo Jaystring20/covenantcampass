@@ -23,7 +23,7 @@ function Trend({ versions }: { versions: Version[] }) {
       <table className="w-full min-w-[32rem] text-sm">
         <thead>
           <tr className="text-left text-muted-foreground">
-            <th className="py-2 pr-4 font-medium">Domain</th>
+            <th className="sticky left-0 z-10 bg-card py-2 pr-4 text-left font-medium">Domain</th>
             {cols.map((v, i) => <th key={i} className="px-2 py-2 text-right font-medium">{format(new Date(v.at), "d MMM yy")}</th>)}
             <th className="py-2 pl-4 text-right font-medium">Change</th>
           </tr>
@@ -35,7 +35,7 @@ function Trend({ versions }: { versions: Version[] }) {
             const diff = first !== undefined && last !== undefined ? last - first : undefined;
             return (
               <tr key={name}>
-                <td className="py-2 pr-4">{name}</td>
+                <td className="sticky left-0 z-10 bg-card py-2 pr-4">{name}</td>
                 {cols.map((v, i) => <td key={i} className="px-2 py-2 text-right tabular-nums">{valueFor(name, v) ?? "–"}</td>)}
                 <td className="py-2 pl-4 text-right">
                   {diff === undefined ? "–" : diff > 0 ? <span className="inline-flex items-center text-success"><ArrowUp className="mr-1 h-3.5 w-3.5" />+{diff}</span>
@@ -48,6 +48,7 @@ function Trend({ versions }: { versions: Version[] }) {
         </tbody>
       </table>
       <p className="mt-2 text-xs text-muted-foreground">Satisfaction scores (1–10) for each saved version. Only your own answers are shown.</p>
+      {cols.length > 2 && <p className="mt-1 text-xs text-muted-foreground sm:hidden">Swipe sideways to see every saved version →</p>}
     </div>
   );
 }

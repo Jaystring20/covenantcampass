@@ -306,15 +306,16 @@ function Dashboard() {
                 {visible.map((m) => {
                   const mine = statusFor(progress, user.id, m.id);
                   return (
-                    <li key={m.id} className="flex flex-wrap items-center gap-4 py-4">
+                    <li key={m.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">{m.title}</div>
                         <div className="text-sm text-muted-foreground">{m.blurb} · ~{m.minutes} min</div>
                       </div>
-                      <div className="text-xs"><StatusBadge status={mine} /></div>
-                      <Button asChild size="sm" variant={mine === "completed" ? "outline" : "default"}>
+                      <div className="flex items-center justify-between gap-3 sm:contents"><div className="text-xs"><StatusBadge status={mine} /></div>
+                      <Button asChild size="sm" className="shrink-0" variant={mine === "completed" ? "outline" : "default"}>
                         <Link to="/assess/$module" params={{ module: m.id }}>{iReady ? "View" : mine === "not_started" ? "Start" : mine === "completed" ? "Review" : "Continue"}</Link>
                       </Button>
+                      </div>
                     </li>
                   );
                 })}
