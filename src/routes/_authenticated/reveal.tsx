@@ -115,11 +115,16 @@ function RevealPage() {
         <section className="space-y-8">
           <div className="rounded-3xl bg-card p-6 shadow-soft">
             <h2 className="text-2xl font-semibold">Wheel of Life · Satisfaction</h2>
+            <div className="md:grid md:grid-cols-2 md:items-center md:gap-8">
             <div className="h-96">
               <ResponsiveContainer>
-                <RadarChart data={result.wheel.map((d) => ({ name: d.name, [me]: d.mySat, [them]: d.theirSat }))}>
+                <RadarChart outerRadius="62%" data={result.wheel.map((d) => ({ name: d.name, [me]: d.mySat, [them]: d.theirSat }))}>
                   <PolarGrid stroke="var(--border)" />
-                  <PolarAngleAxis dataKey="name" tick={{ fill: "var(--foreground)", fontSize: 12 }} />
+                  <PolarAngleAxis dataKey="name" tick={(p: { x: number; y: number; textAnchor?: "start" | "middle" | "end" | "inherit"; payload: { value: string } }) => (
+                    <text x={p.x} y={p.y} textAnchor={p.textAnchor} fill="var(--foreground)" fontSize={12}>
+                      {p.payload.value.split(" ").map((word, i) => <tspan key={i} x={p.x} dy={i ? 14 : 0}>{word}</tspan>)}
+                    </text>
+                  )} />
                   <PolarRadiusAxis domain={[0, 10]} tick={false} axisLine={false} />
                   <Radar name={me} dataKey={me} stroke="var(--primary)" fill="var(--primary)" fillOpacity={0.25} />
                   <Radar name={them} dataKey={them} stroke="var(--partner)" fill="var(--partner)" fillOpacity={0.25} />
@@ -127,7 +132,10 @@ function RevealPage() {
                 </RadarChart>
               </ResponsiveContainer>
             </div>
-            <table className="mt-4 w-full text-sm">
+            <div className="mt-6 md:mt-0">
+            <h3 className="text-lg font-semibold">Where you see things differently</h3>
+            <p className="text-xs text-muted-foreground">Each row shows you / {them}. Differences are a starting point for conversation.</p>
+            <table className="mt-3 w-full text-sm">
               <thead className="text-left text-muted-foreground"><tr><th className="py-2">Area</th><th>Satisfaction</th><th>Importance</th><th /></tr></thead>
               <tbody>
                 {result.wheel.map((d) => (
@@ -135,11 +143,13 @@ function RevealPage() {
                     <td className="py-2 font-medium">{d.name}</td>
                     <td><span className="text-primary">{d.mySat || "–"}</span> / <span className="text-partner">{d.theirSat || "–"}</span></td>
                     <td><span className="text-primary">{d.myImp || "–"}</span> / <span className="text-partner">{d.theirImp || "–"}</span></td>
-                    <td>{d.flagged && <span className="rounded-full bg-warning/25 px-2 py-0.5 text-xs">Talk about it</span>}</td>
+                    <td>{d.flagged && <span className="rounded-full bg-warning/25 px-2 py-0.5 text-xs">Explore together</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
+            </div>
           </div>
           {(myVision || theirVision) && (
             <div className="rounded-3xl bg-card p-6 shadow-soft">
@@ -175,7 +185,7 @@ function RevealPage() {
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
                   <span className="text-muted-foreground">{card.topic}</span>
                   <span className={cn("rounded-full px-2 py-0.5", card.severity === "priority" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}>
-                    {card.severity === "priority" ? "Priority conversation" : "Worth discussing"}</span>
+                    Worth time together</span>
                 </div>
                 <h3 className="mt-3 text-xl font-semibold">{card.title}</h3>
                 <p className="mt-3 flex gap-2"><MessageCircle className="mt-1 h-4 w-4 shrink-0 text-primary" />{card.prompt}</p>
