@@ -49,39 +49,6 @@ const FAQ = [
   { q: "Is this counselling?", a: "No. It's a structure for honest conversation. It doesn't replace prayer, your pastor, or a counsellor. If you're facing serious challenges, please reach out to a qualified professional." },
 ] as const;
 
-/** A trellis with a vine climbing it: the image behind the app's idea of structure for growth. */
-function Trellis({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 280 320" role="img" aria-label="A trellis with a vine climbing up it" className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      {/* lattice */}
-      <g strokeWidth="2" opacity="0.38">
-        <line x1="60" y1="20" x2="60" y2="300" />
-        <line x1="140" y1="20" x2="140" y2="300" />
-        <line x1="220" y1="20" x2="220" y2="300" />
-        <line x1="20" y1="80" x2="260" y2="80" />
-        <line x1="20" y1="140" x2="260" y2="140" />
-        <line x1="20" y1="200" x2="260" y2="200" />
-        <line x1="20" y1="260" x2="260" y2="260" />
-        <line x1="60" y1="20" x2="140" y2="80" />
-        <line x1="140" y1="20" x2="60" y2="80" />
-        <line x1="140" y1="20" x2="220" y2="80" />
-        <line x1="220" y1="20" x2="140" y2="80" />
-        <line x1="60" y1="140" x2="140" y2="200" />
-        <line x1="140" y1="140" x2="60" y2="200" />
-        <line x1="140" y1="140" x2="220" y2="200" />
-        <line x1="220" y1="140" x2="140" y2="200" />
-      </g>
-      {/* main vine climbing the centre post, with tendrils */}
-      <path d="M140 300 C 116 250, 168 220, 140 170 S 104 100, 150 26" strokeWidth="3.5" />
-      <path d="M140 205 C 172 190, 196 166, 214 140" strokeWidth="2.5" />
-      <path d="M128 240 C 98 226, 78 206, 66 178" strokeWidth="2.5" />
-      <path d="M214 140 q 14 -4 16 -18 q -14 2 -16 18 z" strokeWidth="2" fill="currentColor" fillOpacity="0.35" />
-      <path d="M66 178 q -14 -2 -16 -16 q 14 0 16 16 z" strokeWidth="2" fill="currentColor" fillOpacity="0.35" />
-      <circle cx="150" cy="26" r="6" fill="currentColor" />
-    </svg>
-  );
-}
-
 function Landing() {
   return (
     <div className="min-h-screen bg-warm">
@@ -110,7 +77,18 @@ function Landing() {
         {/* Why a trellis: the core idea, shown with the image */}
         <section className="mx-auto mt-20 max-w-5xl px-4 md:mt-28">
           <div className="grid items-center gap-10 rounded-[2rem] bg-card p-8 shadow-soft md:grid-cols-2 md:p-12">
-            <Trellis className="mx-auto h-auto w-full max-w-xs text-primary/80 md:max-w-sm" />
+            <picture>
+              <source srcSet="/images/trellis-home.webp" type="image/webp" />
+              <img
+                src="/images/trellis-home.jpg"
+                width={900}
+                height={899}
+                loading="lazy"
+                decoding="async"
+                alt="A country house covered in climbing vines, with a trellis arch over the front door and pale blue shutters"
+                className="mx-auto h-auto w-full max-w-sm rounded-3xl object-cover shadow-soft"
+              />
+            </picture>
             <div>
               <p className="text-sm font-semibold uppercase tracking-widest text-primary">Why a trellis</p>
               <h2 className="mt-3 text-3xl font-semibold leading-tight md:text-4xl">A trellis doesn't decide how a plant grows.</h2>
