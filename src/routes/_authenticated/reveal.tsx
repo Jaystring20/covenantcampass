@@ -117,9 +117,13 @@ function RevealPage() {
             <h2 className="text-2xl font-semibold">Wheel of Life · Satisfaction</h2>
             <div className="h-96">
               <ResponsiveContainer>
-                <RadarChart data={result.wheel.map((d) => ({ name: d.name, [me]: d.mySat, [them]: d.theirSat }))}>
+                <RadarChart outerRadius="62%" data={result.wheel.map((d) => ({ name: d.name, [me]: d.mySat, [them]: d.theirSat }))}>
                   <PolarGrid stroke="var(--border)" />
-                  <PolarAngleAxis dataKey="name" tick={{ fill: "var(--foreground)", fontSize: 12 }} />
+                  <PolarAngleAxis dataKey="name" tick={(p: { x: number; y: number; textAnchor?: "start" | "middle" | "end" | "inherit"; payload: { value: string } }) => (
+                    <text x={p.x} y={p.y} textAnchor={p.textAnchor} fill="var(--foreground)" fontSize={12}>
+                      {p.payload.value.split(" ").map((word, i) => <tspan key={i} x={p.x} dy={i ? 14 : 0}>{word}</tspan>)}
+                    </text>
+                  )} />
                   <PolarRadiusAxis domain={[0, 10]} tick={false} axisLine={false} />
                   <Radar name={me} dataKey={me} stroke="var(--primary)" fill="var(--primary)" fillOpacity={0.25} />
                   <Radar name={them} dataKey={them} stroke="var(--partner)" fill="var(--partner)" fillOpacity={0.25} />
