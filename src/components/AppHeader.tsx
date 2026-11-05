@@ -4,14 +4,14 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Brand mark: a north-pointing leaf on a stem, the compass needle that also reads as growth. Same geometry as public/icons. */
+/** Brand mark: a compass needle resting on a trellis rail. Same geometry as public/icons. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 464 464" className={className} aria-hidden="true" focusable="false">
-      <path d="M232 372 Q349.6 369.5 356 252 Q238.4 254.5 232 372 Z" fill="currentColor" fillOpacity="0.6" />
-      <rect x="224" y="306" width="16" height="124" fill="currentColor" />
-      <path d="M232 40 Q380 185 232 330 Z" fill="currentColor" fillOpacity="0.6" />
-      <path d="M232 40 Q84 185 232 330 Z" fill="currentColor" />
+    <svg viewBox="88 62 336 418" className={className} aria-hidden="true" focusable="false">
+      <path d="M256 70 L346 256 L166 256 Z" fill="currentColor" />
+      <path d="M256 442 L346 256 L166 256 Z" fill="currentColor" fillOpacity="0.5" />
+      <circle cx="256" cy="256" r="24" fill="var(--primary)" />
+      <rect x="96" y="462" width="320" height="16" rx="8" fill="currentColor" />
     </svg>
   );
 }
