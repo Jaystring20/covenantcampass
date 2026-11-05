@@ -1,3 +1,4 @@
+import { VISION_EXAMPLES } from "@/lib/frameworks/guides";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,6 +24,7 @@ export function VisionModule({ initial, locked, onChange, onComplete }: ModulePr
           <div key={f.id} className="rounded-2xl bg-card p-5 shadow-soft">
             <label className="font-display text-lg font-semibold" htmlFor={f.id}>{f.label}</label>
             <p className="text-sm text-muted-foreground">{f.hint}</p>
+            {VISION_EXAMPLES[f.id] && <p className="mt-1 text-xs italic text-muted-foreground">For example: {VISION_EXAMPLES[f.id]}</p>}
             <Textarea id={f.id} className="mt-3" rows={3} disabled={locked} value={a.fields[f.id] ?? ""}
               onChange={(e) => update({ ...a, fields: { ...a.fields, [f.id]: e.target.value } })} />
           </div>

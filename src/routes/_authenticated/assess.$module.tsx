@@ -11,8 +11,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { PRIVACY_SHORT } from "@/lib/privacy";
-import { coupleQuery, useMyResponse } from "@/hooks/use-couple";
-import { MODULES, MODULE_IDS, type ModuleId } from "@/lib/frameworks";
+import { coupleQuery, progressQuery, statusFor, useMyResponse } from "@/hooks/use-couple";
+import { AssessGuide } from "@/components/assess/AssessGuide";
+import { MODULES, MODULE_IDS, stageModules, type ModuleId } from "@/lib/frameworks";
 import { WheelModule } from "@/components/assess/WheelModule";
 import { ValuesModule } from "@/components/assess/ValuesModule";
 import { ForcedModule } from "@/components/assess/ForcedModule";
@@ -33,7 +34,10 @@ function AssessPage() {
   const meta = MODULES.find((m) => m.id === module)!;
   const { data: c } = useQuery(coupleQuery);
   const resp = useMyResponse<any>(module, c?.user.id);
-  const locked = !!c?.myMember?.ready_to_reveal;
+  const { data: progress = [] } = useQuery({ ...progressQuery, enabled: !!c?.couple });
+  const stageDone = stageModules(c?.couple?.stage).every((m) => statusFor(progress, c?.user.id, m) === "completed");
+  // Ready only locks answers once every assessment for the stage is complete.
+  const locked = !!c?.myMember?.ready_to_reveal && stageDone;
   const qc = useQueryClient();
   const [version, setVersion] = useState(0);
   const [retaking, setRetaking] = useState(false);
@@ -77,6 +81,7 @@ function AssessPage() {
         <Link to="/dashboard" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="mr-1 h-4 w-4" /> Dashboard</Link>
         <h1 className="mt-4 text-4xl font-semibold">{meta.title}</h1>
         <p className="mt-2 text-muted-foreground">{meta.blurb}</p>
+        <AssessGuide module={module} />
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" />
           {locked ? "Your answers are locked because you tapped Ready to Reveal." : `${PRIVACY_SHORT} Saved as you go.`}</p>
         {completed && !locked && (
