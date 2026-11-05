@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DEFAULT_DOMAINS, type WheelAnswers, type WheelDomain } from "@/lib/frameworks";
 import type { ModuleProps } from "@/routes/_authenticated/assess.$module";
 
@@ -25,7 +26,17 @@ export function WheelModule({ initial, locked, onChange, onComplete }: ModulePro
           </div>
           {(["satisfaction", "importance"] as const).map((k) => (
             <div key={k} className="mt-4">
-              <div className="mb-2 flex justify-between text-sm"><span className="text-muted-foreground">{k === "satisfaction" ? "How satisfied am I today?" : "How important is this to me?"}</span><span className="font-semibold">{d[k]}/10</span></div>
+              <div className="mb-2 flex justify-between text-sm">
+                <TooltipProvider delayDuration={150}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span tabIndex={0} className="cursor-help text-muted-foreground underline decoration-dotted underline-offset-4">{k === "satisfaction" ? "How satisfied am I today?" : "How important is this to me?"}</span>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">{k === "satisfaction" ? "1 means not satisfied at all. 10 means fully satisfied." : "1 means it barely matters to you. 10 means it matters most."}</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+                <span className="font-semibold">{d[k]}/10</span>
+              </div>
               <Slider min={1} max={10} step={1} value={[d[k]]} disabled={locked} onValueChange={([v]) => patch(d.id, { [k]: v })} />
             </div>
           ))}
