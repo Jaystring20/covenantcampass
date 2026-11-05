@@ -108,9 +108,9 @@ function Landing() {
             <h2 className="mt-3 text-3xl font-semibold md:text-4xl">From your first conversation to your next stage</h2>
             <p className="mt-3 text-muted-foreground">Five steps, from setting up your space to growing into the next season together.</p>
           </div>
-          <ol className="mt-10 grid gap-4 md:grid-cols-2">
+          <ol className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {STEPS.map(({ icon: I, t, d }, i) => (
-              <li key={t} className="flex gap-4 rounded-3xl bg-card/80 p-6 shadow-soft">
+              <li key={t} className={`flex gap-4 rounded-3xl bg-card/80 p-6 shadow-soft ${i === STEPS.length - 1 ? "md:col-span-2 lg:col-span-3" : ""}`}>
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
                   <I className="h-5 w-5" />
                 </div>
