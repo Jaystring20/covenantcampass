@@ -115,6 +115,7 @@ function RevealPage() {
         <section className="space-y-8">
           <div className="rounded-3xl bg-card p-6 shadow-soft">
             <h2 className="text-2xl font-semibold">Wheel of Life · Satisfaction</h2>
+            <div className="md:grid md:grid-cols-2 md:items-center md:gap-8">
             <div className="h-96">
               <ResponsiveContainer>
                 <RadarChart outerRadius="62%" data={result.wheel.map((d) => ({ name: d.name, [me]: d.mySat, [them]: d.theirSat }))}>
@@ -131,7 +132,8 @@ function RevealPage() {
                 </RadarChart>
               </ResponsiveContainer>
             </div>
-            <h3 className="mt-6 text-lg font-semibold">Where you see things differently</h3>
+            <div className="mt-6 md:mt-0">
+            <h3 className="text-lg font-semibold">Where you see things differently</h3>
             <p className="text-xs text-muted-foreground">Each row shows you / {them}. Differences are a starting point for conversation.</p>
             <table className="mt-3 w-full text-sm">
               <thead className="text-left text-muted-foreground"><tr><th className="py-2">Area</th><th>Satisfaction</th><th>Importance</th><th /></tr></thead>
@@ -146,6 +148,8 @@ function RevealPage() {
                 ))}
               </tbody>
             </table>
+            </div>
+            </div>
           </div>
           {(myVision || theirVision) && (
             <div className="rounded-3xl bg-card p-6 shadow-soft">
