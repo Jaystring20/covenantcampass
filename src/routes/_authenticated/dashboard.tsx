@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { coupleQuery, progressQuery, statusFor } from "@/hooks/use-couple";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Your couple space — Together" }, { name: "description", content: "Track both partners' private assessment progress." }] }),
+  head: () => ({ meta: [{ title: "Your couple space — Covenant Compass" }, { name: "description", content: "Track both partners' private assessment progress." }] }),
   component: Dashboard,
 });
 
@@ -283,7 +283,7 @@ function Dashboard() {
                 <p className="mt-1 text-sm text-muted-foreground">Share this code. They'll sign up and enter it on their dashboard. You can start your assessments now.</p>
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <span className="rounded-xl bg-card px-6 py-3 font-mono text-3xl tracking-[0.4em]">{couple.invite_code}</span>
-                  <Button variant="outline" onClick={() => { navigator.clipboard.writeText(`Join me on Together: ${inviteLink} — code ${couple.invite_code}`); setCopied(true); }}>
+                  <Button variant="outline" onClick={() => { navigator.clipboard.writeText(`Join me on Covenant Compass: ${inviteLink} — code ${couple.invite_code}`); setCopied(true); }}>
                     {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />} Copy invite
                   </Button>
                 </div>

@@ -21,7 +21,7 @@ import { VisionModule } from "@/components/assess/VisionModule";
 
 export const Route = createFileRoute("/_authenticated/assess/$module")({
   beforeLoad: ({ params }) => { if (!MODULE_IDS.includes(params.module as ModuleId)) throw notFound(); },
-  head: ({ params }) => ({ meta: [{ title: `${MODULES.find((m) => m.id === params.module)?.title ?? "Assessment"} — Together` }] }),
+  head: ({ params }) => ({ meta: [{ title: `${MODULES.find((m) => m.id === params.module)?.title ?? "Assessment"} — Covenant Compass` }] }),
   component: AssessPage,
 });
 

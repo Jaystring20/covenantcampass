@@ -6,9 +6,9 @@ import { Logo } from "@/components/AppHeader";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Together — Plan your life as a couple" },
+      { title: "Covenant Compass — Plan your life as a couple" },
       { name: "description", content: "Each partner takes six private assessments, then you reveal your results together with guided conversation cards." },
-      { property: "og:title", content: "Together — Plan your life as a couple" },
+      { property: "og:title", content: "Covenant Compass — Plan your life as a couple" },
       { property: "og:description", content: "Private assessments, a mutual reveal, and guided conversations for couples." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -50,7 +50,7 @@ function Landing() {
             </div>
           ))}
         </div>
-        <p className="mt-16 text-xs text-muted-foreground">Together is not counseling or financial advice. If you're facing serious challenges, please reach out to a qualified professional.</p>
+        <p className="mt-16 text-xs text-muted-foreground">Covenant Compass is not counseling or financial advice. If you're facing serious challenges, please reach out to a qualified professional.</p>
       </main>
     </div>
   );
