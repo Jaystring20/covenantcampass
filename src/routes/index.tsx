@@ -39,7 +39,7 @@ function Landing() {
         </div>
         <div className="mt-20 grid gap-6 md:grid-cols-3">
           {[
-            { icon: Lock, t: "Private first", d: "Answers stay hidden. Your partner only sees whether you've started or finished." },
+            { icon: Lock, t: "Private first", d: "Only you can see your answers. Your partner only sees whether you've started or finished." },
             { icon: Sparkles, t: "Reveal together", d: "Both of you tap Ready to Reveal. Results open at the same moment." },
             { icon: MessagesSquare, t: "Talk, don't judge", d: "Differences become gentle conversation cards with bridge ideas." },
           ].map(({ icon: I, t, d }) => (

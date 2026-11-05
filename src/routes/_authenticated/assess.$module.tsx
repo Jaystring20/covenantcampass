@@ -10,6 +10,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { PRIVACY_SHORT } from "@/lib/privacy";
 import { coupleQuery, useMyResponse } from "@/hooks/use-couple";
 import { MODULES, MODULE_IDS, type ModuleId } from "@/lib/frameworks";
 import { WheelModule } from "@/components/assess/WheelModule";
@@ -77,7 +78,7 @@ function AssessPage() {
         <h1 className="mt-4 text-4xl font-semibold">{meta.title}</h1>
         <p className="mt-2 text-muted-foreground">{meta.blurb}</p>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" />
-          {locked ? "Your answers are locked because you tapped Ready to Reveal." : "Private — saved as you go. Your partner can't see these answers."}</p>
+          {locked ? "Your answers are locked because you tapped Ready to Reveal." : `${PRIVACY_SHORT} Saved as you go.`}</p>
         {completed && !locked && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -87,7 +88,7 @@ function AssessPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Start {meta.title} again?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Your current answers will be saved to your history with today's date, then you'll start with a blank form. Your partner won't see either version.
+                  Your current answers will be saved to your history with today's date, then you'll start with a blank form. Only you can see either version.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

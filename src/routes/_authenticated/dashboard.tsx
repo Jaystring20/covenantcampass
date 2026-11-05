@@ -8,7 +8,9 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { GRADUATION, MODULES, stageModules } from "@/lib/frameworks";
+import { GRADUATION, MODULES, stageModules, type ModuleId } from "@/lib/frameworks";
+import { loadHistory, sinceLast } from "@/lib/growth";
+import { PRIVACY_SHORT } from "@/lib/privacy";
 import { Checkbox } from "@/components/ui/checkbox";
 import { coupleQuery, progressQuery, statusFor } from "@/hooks/use-couple";
 
@@ -185,10 +187,28 @@ function Graduation({ coupleId, stage, iWant, theyWant, myTicked, partnerTicked,
   );
 }
 
+function StagePath({ current }: { current: string }) {
+  const idx = STAGES.findIndex((s) => s.id === current);
+  return (
+    <ol className="mt-4 flex flex-wrap items-center gap-2 text-xs" aria-label="Your relationship journey">
+      {STAGES.map((s, i) => {
+        const state = i < idx ? "done" : i === idx ? "current" : "ahead";
+        return (
+          <li key={s.id} aria-current={state === "current" ? "step" : undefined}
+            className={`rounded-full px-3 py-1.5 font-medium ${state === "current" ? "bg-primary text-primary-foreground" : state === "done" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
+            {state === "done" ? "✓ " : ""}{s.label}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Dashboard() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery(coupleQuery);
   const { data: progress = [] } = useQuery({ ...progressQuery, enabled: !!data?.couple });
+  const { data: history } = useQuery({ queryKey: ["history"], queryFn: loadHistory, enabled: !!data?.couple });
   const [copied, setCopied] = useState(false);
 
   if (isLoading || !data) return <div className="min-h-screen bg-background"><AppHeader /></div>;
@@ -203,6 +223,15 @@ function Dashboard() {
   const theyReady = !!partner?.ready_to_reveal;
   const unlocked = iReady && theyReady;
   const partnerName = partnerProfile?.display_name ?? "Your partner";
+  const lastChange = (() => {
+    if (!history) return null;
+    const byModule = new Map<ModuleId, typeof history.versions>();
+    for (const v of history.versions) byModule.set(v.module, [...(byModule.get(v.module) ?? []), v]);
+    const candidates = [...byModule.entries()].filter(([, vs]) => vs.length >= 2);
+    if (!candidates.length) return null;
+    const [module, vs] = candidates.sort(([, a], [, b]) => new Date(b[b.length - 1]!.at).getTime() - new Date(a[a.length - 1]!.at).getTime())[0]!;
+    return { title: MODULES.find((m) => m.id === module)?.title ?? module, text: sinceLast(module, vs[vs.length - 2]!.answers, vs[vs.length - 1]!.answers) };
+  })();
   const inviteLink = couple ? `${typeof window !== "undefined" ? window.location.origin : ""}/auth?invite=${couple.invite_code}` : "";
 
   function nextStepLine(): string {
@@ -239,7 +268,14 @@ function Dashboard() {
         ) : (
           <>
             <p className="mt-2 text-muted-foreground capitalize">{couple.stage === "dating" ? "Intentional dating" : couple.stage === "courting" ? "Courtship" : couple.stage} · {partner ? `with ${partnerName}` : "waiting for your partner"}</p>
+            <StagePath current={couple.stage} />
             <p className="mt-4 rounded-2xl bg-accent px-5 py-4 text-sm font-medium">{nextStepLine()}</p>
+            {lastChange?.text && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Since last time, {lastChange.title}: <span className="text-foreground">{lastChange.text}</span>.{" "}
+                <Link to="/history" className="text-primary hover:underline">See your growth history</Link>
+              </p>
+            )}
 
             {!partner && (
               <section className="mt-8 rounded-3xl bg-warm p-8 shadow-soft">
@@ -258,7 +294,7 @@ function Dashboard() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h2 className="text-2xl font-semibold">Private assessments</h2>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Lock className="h-3.5 w-3.5" /> Answers stay hidden. You only see each other's progress.</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Lock className="h-3.5 w-3.5" /> {PRIVACY_SHORT} Your partner sees only your progress.</p>
                   <Button asChild variant="link" size="sm" className="px-0"><Link to="/history">Growth history →</Link></Button>
                 </div>
                 <p className="text-sm text-muted-foreground">
