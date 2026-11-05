@@ -33,7 +33,7 @@ function Landing() {
           Each of you completes six short assessments privately. When you're both ready, you unlock your results
           together — starting with what you share.
         </p>
-        <div className="mt-8 flex gap-3">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg"><Link to="/auth">Start your couple space</Link></Button>
           <Button asChild size="lg" variant="outline"><Link to="/auth">I have an invite code</Link></Button>
         </div>

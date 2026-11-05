@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2 font-display text-xl font-semibold">
+    <span className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]">
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
         <Heart className="h-4 w-4" fill="currentColor" />
       </span>
