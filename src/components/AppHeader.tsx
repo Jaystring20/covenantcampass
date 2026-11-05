@@ -4,16 +4,14 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
-/** The CC monogram inside a compass ring, with a north pointer. Same geometry as the app icon in public/icons. */
-export function CCMark({ className }: { className?: string }) {
+/** Brand mark: a north-pointing leaf on a stem, the compass needle that also reads as growth. Same geometry as public/icons. */
+export function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 464 464" className={className} aria-hidden="true" focusable="false">
-      <circle cx="232" cy="232" r="226" fill="none" stroke="currentColor" strokeWidth="12" />
-      <path d="M232 0 L246 18 L232 36 L218 18 Z" fill="currentColor" />
-      <g transform="translate(40 40)">
-        <path d="M140.02 243.79 A72 72 0 1 1 140.02 140.21" fill="none" stroke="currentColor" strokeWidth="36" />
-        <path d="M243.98 140.21 A72 72 0 1 1 243.98 243.79" fill="none" stroke="currentColor" strokeWidth="36" />
-      </g>
+      <path d="M232 372 Q349.6 369.5 356 252 Q238.4 254.5 232 372 Z" fill="currentColor" fillOpacity="0.6" />
+      <rect x="224" y="306" width="16" height="124" fill="currentColor" />
+      <path d="M232 40 Q380 185 232 330 Z" fill="currentColor" fillOpacity="0.6" />
+      <path d="M232 40 Q84 185 232 330 Z" fill="currentColor" />
     </svg>
   );
 }
@@ -22,7 +20,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]">
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <CCMark className="h-[70%] w-[70%]" />
+        <BrandMark className="h-[70%] w-[70%]" />
       </span>
       Covenant Compass
     </span>
