@@ -118,7 +118,7 @@ function Graduation({ coupleId, stage, iWant, theyWant, myTicked, partnerTicked,
     <section className="mt-8 rounded-3xl border-2 border-primary/30 bg-warm p-6 shadow-soft md:p-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-primary">Milestone</p>
       <h2 className="mt-1 text-2xl font-semibold md:text-3xl">Ready to move on to {g.nextLabel}?</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Go through the checklist together, then each of you taps the button. Nothing changes until you've both tapped. Your partner sees how many items you've ticked, not which ones. Once you've both tapped, new assessments open for the next stage.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Talk through each item with your partner before you tick it. Ticking is a private check, not a verdict. Nothing changes until you've both tapped the button. Your partner sees how many items you've ticked, not which ones.</p>
 
       <div className="mt-6 flex items-center justify-between text-sm">
         <span className="font-medium">Your checklist</span>
@@ -139,7 +139,7 @@ function Graduation({ coupleId, stage, iWant, theyWant, myTicked, partnerTicked,
         ) : (
           <Button size="lg" disabled={!all} onClick={() => send(true)}>We're ready to move to {g.nextLabel}</Button>
         )}
-        {!iWant && !all && <span className="text-xs text-muted-foreground">Tick every item to enable this.</span>}
+        {!iWant && !all && <span className="text-xs text-muted-foreground">Once you've talked through every item, tick each one to enable this.</span>}
       </div>
       <div className="mt-4 flex flex-wrap gap-6 text-sm">
         <span className={iWant ? "font-semibold text-success" : "text-muted-foreground"}>{iWant ? "✓ You're ready" : "You: not yet"}</span>
@@ -209,10 +209,10 @@ function Dashboard() {
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Lock className="h-3.5 w-3.5" /> Answers stay hidden. You only see each other's progress.</p>
                   <Button asChild variant="link" size="sm" className="px-0"><Link to="/history">Growth history →</Link></Button>
                 </div>
-                <div className="flex gap-6 text-sm">
-                  <div><span className="font-display text-2xl font-semibold text-primary">{myDone}/{TOTAL_MODULES}</span> you</div>
-                  {partner && <div><span className="font-display text-2xl font-semibold text-partner">{theirDone}/{TOTAL_MODULES}</span> {partnerName}</div>}
-                </div>
+                <p className="text-sm text-muted-foreground">
+                  You've finished {myDone} of {TOTAL_MODULES}
+                  {partner && <>. {partnerName} {theirDone === 0 ? "is just getting started" : theirDone === TOTAL_MODULES ? "has finished everything" : "is part of the way through"}.</>}
+                </p>
               </div>
               <ul className="mt-6 divide-y divide-border">
                 {visible.map((m) => {
@@ -223,10 +223,7 @@ function Dashboard() {
                         <div className="font-semibold">{m.title}</div>
                         <div className="text-sm text-muted-foreground">{m.blurb} · ~{m.minutes} min</div>
                       </div>
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="text-muted-foreground">You</span><StatusBadge status={mine} />
-                        {partner && (<><span className="ml-2 text-muted-foreground">{partnerName}</span><StatusBadge status={statusFor(progress, partner.user_id, m.id)} /></>)}
-                      </div>
+                      <div className="text-xs"><StatusBadge status={mine} /></div>
                       <Button asChild size="sm" variant={mine === "completed" ? "outline" : "default"}>
                         <Link to="/assess/$module" params={{ module: m.id }}>{iReady ? "View" : mine === "not_started" ? "Start" : mine === "completed" ? "Review" : "Continue"}</Link>
                       </Button>

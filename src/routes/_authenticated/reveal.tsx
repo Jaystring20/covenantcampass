@@ -127,7 +127,9 @@ function RevealPage() {
                 </RadarChart>
               </ResponsiveContainer>
             </div>
-            <table className="mt-4 w-full text-sm">
+            <h3 className="mt-6 text-lg font-semibold">Where you see things differently</h3>
+            <p className="text-xs text-muted-foreground">Each row shows you / {them}. Differences are a starting point for conversation.</p>
+            <table className="mt-3 w-full text-sm">
               <thead className="text-left text-muted-foreground"><tr><th className="py-2">Area</th><th>Satisfaction</th><th>Importance</th><th /></tr></thead>
               <tbody>
                 {result.wheel.map((d) => (
@@ -135,7 +137,7 @@ function RevealPage() {
                     <td className="py-2 font-medium">{d.name}</td>
                     <td><span className="text-primary">{d.mySat || "–"}</span> / <span className="text-partner">{d.theirSat || "–"}</span></td>
                     <td><span className="text-primary">{d.myImp || "–"}</span> / <span className="text-partner">{d.theirImp || "–"}</span></td>
-                    <td>{d.flagged && <span className="rounded-full bg-warning/25 px-2 py-0.5 text-xs">Talk about it</span>}</td>
+                    <td>{d.flagged && <span className="rounded-full bg-warning/25 px-2 py-0.5 text-xs">Explore together</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -175,7 +177,7 @@ function RevealPage() {
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
                   <span className="text-muted-foreground">{card.topic}</span>
                   <span className={cn("rounded-full px-2 py-0.5", card.severity === "priority" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}>
-                    {card.severity === "priority" ? "Priority conversation" : "Worth discussing"}</span>
+                    Worth time together</span>
                 </div>
                 <h3 className="mt-3 text-xl font-semibold">{card.title}</h3>
                 <p className="mt-3 flex gap-2"><MessageCircle className="mt-1 h-4 w-4 shrink-0 text-primary" />{card.prompt}</p>
