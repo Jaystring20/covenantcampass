@@ -4,12 +4,16 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
-/** The "CC" monogram: two C-shapes facing each other. Same geometry as the app icon in public/icons. */
+/** The CC monogram inside a compass ring, with a north pointer. Same geometry as the app icon in public/icons. */
 export function CCMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 384 384" className={className} aria-hidden="true" focusable="false">
-      <path d="M140.02 243.79 A72 72 0 1 1 140.02 140.21" fill="none" stroke="currentColor" strokeWidth="36" />
-      <path d="M243.98 140.21 A72 72 0 1 1 243.98 243.79" fill="none" stroke="currentColor" strokeWidth="36" />
+    <svg viewBox="0 0 464 464" className={className} aria-hidden="true" focusable="false">
+      <circle cx="232" cy="232" r="226" fill="none" stroke="currentColor" strokeWidth="12" />
+      <path d="M232 0 L246 18 L232 36 L218 18 Z" fill="currentColor" />
+      <g transform="translate(40 40)">
+        <path d="M140.02 243.79 A72 72 0 1 1 140.02 140.21" fill="none" stroke="currentColor" strokeWidth="36" />
+        <path d="M243.98 140.21 A72 72 0 1 1 243.98 243.79" fill="none" stroke="currentColor" strokeWidth="36" />
+      </g>
     </svg>
   );
 }
