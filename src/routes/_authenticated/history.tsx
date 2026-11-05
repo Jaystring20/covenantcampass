@@ -10,7 +10,7 @@ import { loadHistory, sinceLast, summarize, type Version } from "@/lib/growth";
 import { PRIVACY_SHORT } from "@/lib/privacy";
 
 export const Route = createFileRoute("/_authenticated/history")({
-  head: () => ({ meta: [{ title: "Growth history — Tandem" }, { name: "description", content: "How your answers have changed over time." }] }),
+  head: () => ({ meta: [{ title: "Growth history — Covenant Compass" }, { name: "description", content: "How your answers have changed over time." }] }),
   component: HistoryPage,
 });
 

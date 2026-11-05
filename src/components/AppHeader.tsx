@@ -1,16 +1,26 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Heart, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+
+/** The "CC" monogram: two C-shapes facing each other. Same geometry as the app icon in public/icons. */
+export function CCMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 384 384" className={className} aria-hidden="true" focusable="false">
+      <path d="M140.02 243.79 A72 72 0 1 1 140.02 140.21" fill="none" stroke="currentColor" strokeWidth="36" />
+      <path d="M243.98 140.21 A72 72 0 1 1 243.98 243.79" fill="none" stroke="currentColor" strokeWidth="36" />
+    </svg>
+  );
+}
 
 export function Logo() {
   return (
     <span className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]">
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Heart className="h-4 w-4" fill="currentColor" />
+        <CCMark className="h-[70%] w-[70%]" />
       </span>
-      Tandem
+      Covenant Compass
     </span>
   );
 }
