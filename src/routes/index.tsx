@@ -8,9 +8,9 @@ import { STAGE_GUIDES } from "@/lib/stage-guide";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Covenant Compass — A trellis for a love that keeps growing" },
-      { name: "description", content: "Covenant Compass helps couples talk honestly about faith, money, conflict and the future, from intentional dating through marriage and the years after." },
-      { property: "og:title", content: "Covenant Compass — A trellis for a love that keeps growing" },
+      { title: "Tandem — A trellis for a love that keeps growing" },
+      { name: "description", content: "Tandem helps couples talk honestly about faith, money, conflict and the future, from intentional dating through marriage and the years after." },
+      { property: "og:title", content: "Tandem — A trellis for a love that keeps growing" },
       { property: "og:description", content: "Private assessments, a mutual reveal, and guided conversations for every stage of a relationship." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -79,7 +79,7 @@ function Landing() {
               Two perspectives. <em className="text-primary">One plan.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              Covenant Compass gives couples structure for the conversations that matter most: faith, money, conflict and the future.
+              Tandem gives couples structure for the conversations that matter most: faith, money, conflict and the future.
               It starts with intentional dating, walks with you through engagement and marriage, and stays useful for the years after.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -211,7 +211,7 @@ function Landing() {
         </section>
 
         <p className="mx-auto mt-20 max-w-3xl px-4 text-center text-xs text-muted-foreground">
-          Covenant Compass is a tool for clarity. It is not counselling, financial advice, or a replacement for prayer, your pastor or a counsellor.
+          Tandem is a tool for clarity. It is not counselling, financial advice, or a replacement for prayer, your pastor or a counsellor.
           If you're facing serious challenges, please reach out to a qualified professional.
         </p>
       </main>

@@ -15,7 +15,7 @@ import { dimLabel, type Dim, type Scored } from "@/lib/frameworks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/reveal")({
-  head: () => ({ meta: [{ title: "Our reveal — Covenant Compass" }, { name: "description", content: "Your combined results, revealed together." }] }),
+  head: () => ({ meta: [{ title: "Our reveal — Tandem" }, { name: "description", content: "Your combined results, revealed together." }] }),
   component: RevealPage,
 });
 

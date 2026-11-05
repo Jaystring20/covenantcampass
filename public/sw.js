@@ -1,4 +1,4 @@
-// Covenant Compass service worker.
+// Tandem service worker.
 // Caches only this site's built assets and the offline page.
 // Never caches sign-in, API calls, or any page with personal data.
 const VERSION = "together-v1";

@@ -11,9 +11,9 @@ import { Logo } from "@/components/AppHeader";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Covenant Compass" },
+      { title: "Sign in — Tandem" },
       { name: "description", content: "Sign in or create your account to start your couple space." },
-      { property: "og:title", content: "Sign in — Covenant Compass" },
+      { property: "og:title", content: "Sign in — Tandem" },
       { property: "og:description", content: "Sign in or create your account to start your couple space." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
