@@ -30,10 +30,15 @@ const STAGES = [
 
 function Onboarding() {
   const qc = useQueryClient();
+  const [path, setPath] = useState<"choose" | "create" | "join">("choose");
   const [stage, setStage] = useState<string>("engaged");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { const c = localStorage.getItem("pendingInvite"); if (c) setCode(c); }, []);
+  // Arriving from an invite link goes straight to the join step.
+  useEffect(() => {
+    const c = localStorage.getItem("pendingInvite");
+    if (c) { setCode(c); setPath("join"); }
+  }, []);
   async function run(fn: () => PromiseLike<{ error: { message: string } | null }>) {
     setBusy(true);
     const { error } = await fn();
@@ -42,11 +47,34 @@ function Onboarding() {
     localStorage.removeItem("pendingInvite");
     qc.invalidateQueries();
   }
-  return (
-    <div className="grid gap-6 md:grid-cols-2">
+
+  if (path === "choose") {
+    return (
       <section className="rounded-3xl bg-card p-8 shadow-soft">
-        <h2 className="text-2xl font-semibold">Create your couple space</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Where are you in your relationship? Be honest — this shapes the questions you'll get.</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Step 1 of 2</p>
+        <h2 className="mt-2 text-2xl font-semibold">How would you like to begin?</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Either of you can start. The other joins with a code.</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <button onClick={() => setPath("create")} className="rounded-2xl border border-border p-6 text-left transition hover:border-primary hover:bg-accent">
+            <div className="font-semibold">We're starting together</div>
+            <div className="mt-1 text-sm text-muted-foreground">Create your couple space and get an invite code for your partner.</div>
+          </button>
+          <button onClick={() => setPath("join")} className="rounded-2xl border border-border p-6 text-left transition hover:border-primary hover:bg-accent">
+            <div className="font-semibold">My partner has a code</div>
+            <div className="mt-1 text-sm text-muted-foreground">Enter the six-character code they shared with you.</div>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (path === "create") {
+    return (
+      <section className="rounded-3xl bg-card p-8 shadow-soft">
+        <button onClick={() => setPath("choose")} className="text-sm text-muted-foreground hover:text-foreground">← Back</button>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-primary">Step 2 of 2</p>
+        <h2 className="mt-2 text-2xl font-semibold">Where are you in your relationship?</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Be honest. This shapes the questions you'll get, and you can share the invite code once your space is created.</p>
         <div className="mt-5 space-y-2">
           {STAGES.map((s) => (
             <button key={s.id} onClick={() => setStage(s.id)}
@@ -56,16 +84,21 @@ function Onboarding() {
             </button>
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">Moving from dating to courtship is a spoken, mutual decision — not a feeling. Covenant Compass is a guide to bring clarity; it doesn't replace the Holy Spirit, your pastors or counsellors.</p>
-        <Button className="mt-6 w-full" disabled={busy} onClick={() => run(() => supabase.rpc("create_couple", { _stage: stage }))}>Create & get invite code</Button>
+        <p className="mt-4 text-xs text-muted-foreground">Moving from dating to courtship is a spoken, mutual decision, not a feeling. Covenant Compass is a guide to bring clarity; it doesn't replace the Holy Spirit, your pastors or counsellors.</p>
+        <Button className="mt-6 w-full" disabled={busy} onClick={() => run(() => supabase.rpc("create_couple", { _stage: stage }))}>Create our couple space</Button>
       </section>
-      <section className="rounded-3xl bg-card p-8 shadow-soft">
-        <h2 className="text-2xl font-semibold">Join your partner</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Enter the 6-character code your partner shared.</p>
-        <Input className="mt-5 text-center font-mono text-2xl uppercase tracking-[0.4em]" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABC123" />
-        <Button variant="secondary" className="mt-4 w-full" disabled={busy || code.length < 6} onClick={() => run(() => supabase.rpc("join_couple", { _code: code }))}>Join couple space</Button>
-      </section>
-    </div>
+    );
+  }
+
+  return (
+    <section className="rounded-3xl bg-card p-8 shadow-soft">
+      <button onClick={() => setPath("choose")} className="text-sm text-muted-foreground hover:text-foreground">← Back</button>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-primary">Join your partner</p>
+      <h2 className="mt-2 text-2xl font-semibold">Enter your partner's code</h2>
+      <p className="mt-1 text-sm text-muted-foreground">It's six characters, and your partner can find it on their dashboard.</p>
+      <Input className="mt-5 text-center font-mono text-2xl uppercase tracking-[0.4em]" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABC123" />
+      <Button variant="secondary" className="mt-4 w-full" disabled={busy || code.length < 6} onClick={() => run(() => supabase.rpc("join_couple", { _code: code }))}>Join couple space</Button>
+    </section>
   );
 }
 
@@ -172,6 +205,24 @@ function Dashboard() {
   const partnerName = partnerProfile?.display_name ?? "Your partner";
   const inviteLink = couple ? `${typeof window !== "undefined" ? window.location.origin : ""}/auth?invite=${couple.invite_code}` : "";
 
+  function nextStepLine(): string {
+    if (!partner) {
+      const first = visible.find((m) => statusFor(progress, user.id, m.id) !== "completed");
+      return first
+        ? `Next: share your invite code, and start ${first.title} while you wait.`
+        : "Next: share your invite code with your partner.";
+    }
+    const myLeft = visible.filter((m) => statusFor(progress, user.id, m.id) !== "completed");
+    if (myLeft.length > 0) {
+      return `Next: finish ${myLeft[0]!.title}. ${myLeft.length} ${myLeft.length === 1 ? "assessment" : "assessments"} left.`;
+    }
+    if (unlocked) return "Your reveal is open. Find a quiet moment and go through it together.";
+    if (iReady) return `You're ready. Waiting for ${partnerName} to finish and tap Ready to Reveal.`;
+    if (theyReady) return `${partnerName} is ready. Tap Ready to Reveal when you are.`;
+    if (theirDone < TOTAL_MODULES) return `You're done. ${partnerName} is still working through their assessments.`;
+    return "You're both done. Tap Ready to Reveal when you're ready to see your results together.";
+  }
+
   async function toggleReady(next: boolean) {
     const { error } = await supabase.rpc("set_ready_to_reveal", { _ready: next });
     if (error) { toast.error(error.message); return; }
@@ -188,6 +239,7 @@ function Dashboard() {
         ) : (
           <>
             <p className="mt-2 text-muted-foreground capitalize">{couple.stage === "dating" ? "Intentional dating" : couple.stage === "courting" ? "Courtship" : couple.stage} · {partner ? `with ${partnerName}` : "waiting for your partner"}</p>
+            <p className="mt-4 rounded-2xl bg-accent px-5 py-4 text-sm font-medium">{nextStepLine()}</p>
 
             {!partner && (
               <section className="mt-8 rounded-3xl bg-warm p-8 shadow-soft">
