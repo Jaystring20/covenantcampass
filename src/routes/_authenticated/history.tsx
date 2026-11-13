@@ -172,7 +172,10 @@ function HistoryPage() {
         <p className="mt-2 text-muted-foreground">
           How your answers have changed over time. {PRIVACY_SHORT}
         </p>
-        <p className="mt-2 text-sm">
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link to="/journey" className="text-primary hover:underline">
+            My relationships →
+          </Link>
           <Link to="/practice" className="text-primary hover:underline">
             Daily practice →
           </Link>
