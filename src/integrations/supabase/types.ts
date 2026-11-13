@@ -104,23 +104,98 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
+          ended_at: string | null
           id: string
           invite_code: string
+          outcome: string
           stage: string
         }
         Insert: {
           created_at?: string
           created_by: string
+          ended_at?: string | null
           id?: string
           invite_code?: string
+          outcome?: string
           stage?: string
         }
         Update: {
           created_at?: string
           created_by?: string
+          ended_at?: string | null
           id?: string
           invite_code?: string
+          outcome?: string
           stage?: string
+        }
+        Relationships: []
+      }
+      history_shares: {
+        Row: {
+          couple_id: string
+          granted_at: string
+          id: string
+          owner_id: string
+          relationship_id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          couple_id: string
+          granted_at?: string
+          id?: string
+          owner_id: string
+          relationship_id: string
+          revoked_at?: string | null
+        }
+        Update: {
+          couple_id?: string
+          granted_at?: string
+          id?: string
+          owner_id?: string
+          relationship_id?: string
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
+      relationship_history: {
+        Row: {
+          couple_id: string
+          created_at: string
+          ended_at: string
+          id: string
+          outcome: string
+          partner_name: string
+          reflection: string
+          snapshot: Json
+          stage: string
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          couple_id: string
+          created_at?: string
+          ended_at: string
+          id?: string
+          outcome: string
+          partner_name?: string
+          reflection?: string
+          snapshot?: Json
+          stage: string
+          started_at: string
+          user_id: string
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          ended_at?: string
+          id?: string
+          outcome?: string
+          partner_name?: string
+          reflection?: string
+          snapshot?: Json
+          stage?: string
+          started_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -147,6 +222,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      end_relationship: {
+        Args: { _outcome: string }
+        Returns: undefined
+      }
+      revoke_history_share: {
+        Args: { _relationship_id: string }
+        Returns: undefined
+      }
+      share_history_into_my_space: {
+        Args: { _relationship_id: string }
+        Returns: undefined
+      }
       couple_progress: {
         Args: never
         Returns: {
