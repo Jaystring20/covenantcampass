@@ -130,6 +130,30 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_checkins: {
+        Row: {
+          check_date: string
+          created_at: string
+          id: string
+          practice_key: string
+          user_id: string
+        }
+        Insert: {
+          check_date: string
+          created_at?: string
+          id?: string
+          practice_key: string
+          user_id: string
+        }
+        Update: {
+          check_date?: string
+          created_at?: string
+          id?: string
+          practice_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       history_shares: {
         Row: {
           couple_id: string
