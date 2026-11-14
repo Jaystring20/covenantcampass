@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { applyTheme, readTheme } from "@/lib/theme";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -86,9 +87,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-title", content: "Covenant Compass" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { title: "Covenant Compass — Couples Planning" },
-      { name: "description", content: "Private assessments and a mutual reveal for couples planning a life together." },
+      {
+        name: "description",
+        content: "Private assessments and a mutual reveal for couples planning a life together.",
+      },
       { property: "og:title", content: "Covenant Compass — Couples Planning" },
-      { property: "og:description", content: "Private assessments and a mutual reveal for couples planning a life together." },
+      {
+        property: "og:description",
+        content: "Private assessments and a mutual reveal for couples planning a life together.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://covenantcompass.vercel.app/og-image.jpg" },
       { property: "og:image:width", content: "1200" },
@@ -137,10 +144,23 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 
+  // Apply the saved theme, and follow the device setting when no choice is saved.
+  useEffect(() => {
+    applyTheme(readTheme());
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      if (readTheme() === "system") applyTheme("system");
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
   // Offline support for the installed app. Production builds only, so development is never cached.
   useEffect(() => {
     if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => { /* app still works online */ });
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* app still works online */
+    });
   }, []);
 
   useEffect(() => {
