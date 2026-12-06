@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS public.reminder_settings (
   enabled boolean NOT NULL DEFAULT false,
   remind_at time NOT NULL DEFAULT '19:00',
   timezone text NOT NULL DEFAULT 'UTC',
+  last_reminded_on date,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

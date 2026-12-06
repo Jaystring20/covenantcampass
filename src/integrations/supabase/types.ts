@@ -166,6 +166,7 @@ export type Database = {
       reminder_settings: {
         Row: {
           enabled: boolean
+          last_reminded_on: string | null
           remind_at: string
           timezone: string
           updated_at: string
@@ -173,6 +174,7 @@ export type Database = {
         }
         Insert: {
           enabled?: boolean
+          last_reminded_on?: string | null
           remind_at?: string
           timezone?: string
           updated_at?: string
@@ -180,6 +182,7 @@ export type Database = {
         }
         Update: {
           enabled?: boolean
+          last_reminded_on?: string | null
           remind_at?: string
           timezone?: string
           updated_at?: string
