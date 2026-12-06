@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
+import { ReminderSettings } from "@/components/ReminderSettings";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -154,6 +155,7 @@ function PracticePage() {
                 </span>
               </label>
             </section>
+            <ReminderSettings />
           </>
         )}
       </main>
