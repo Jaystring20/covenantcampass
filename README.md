@@ -1,6 +1,6 @@
 # Covenant Compass
 
-A couples planning app. Each partner completes private assessments, then you reveal your results together and work through guided conversations, from intentional dating through marriage.
+A couples planning app. See [docs/PRODUCT_BRIEF.md](docs/PRODUCT_BRIEF.md) for the full brief. Each partner completes private assessments, then you reveal your results together and work through guided conversations, from intentional dating through marriage.
 
 ## Development
 
