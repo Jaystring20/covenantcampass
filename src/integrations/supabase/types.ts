@@ -190,6 +190,186 @@ export type Database = {
         }
         Relationships: []
       }
+      app_admins: {
+        Row: {
+          user_id: string
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          created_at?: string
+        }
+        Update: {
+          user_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      library_topics: {
+        Row: {
+          slug: string
+          name: string
+          description: string
+          sort_order: number
+        }
+        Insert: {
+          slug: string
+          name: string
+          description?: string
+          sort_order?: number
+        }
+        Update: {
+          slug?: string
+          name?: string
+          description?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      library_resources: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          summary: string
+          source_type: string
+          media_kind: string
+          external_url: string | null
+          creator_name: string
+          body: string | null
+          consent_granted_at: string | null
+          consent_note: string | null
+          status: string
+          created_by: string | null
+          published_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          title: string
+          summary?: string
+          source_type: string
+          media_kind: string
+          external_url?: string | null
+          creator_name?: string
+          body?: string | null
+          consent_granted_at?: string | null
+          consent_note?: string | null
+          status?: string
+          created_by?: string | null
+          published_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          slug?: string
+          title?: string
+          summary?: string
+          source_type?: string
+          media_kind?: string
+          external_url?: string | null
+          creator_name?: string
+          body?: string | null
+          consent_granted_at?: string | null
+          consent_note?: string | null
+          status?: string
+          created_by?: string | null
+          published_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      library_resource_topics: {
+        Row: {
+          resource_id: string
+          topic_slug: string
+        }
+        Insert: {
+          resource_id: string
+          topic_slug: string
+        }
+        Update: {
+          resource_id?: string
+          topic_slug?: string
+        }
+        Relationships: []
+      }
+      library_playlists: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          description: string
+          topic_slug: string | null
+          published: boolean
+          sort_order: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          title: string
+          description?: string
+          topic_slug?: string | null
+          published?: boolean
+          sort_order?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          slug?: string
+          title?: string
+          description?: string
+          topic_slug?: string | null
+          published?: boolean
+          sort_order?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      library_playlist_items: {
+        Row: {
+          playlist_id: string
+          resource_id: string
+          position: number
+        }
+        Insert: {
+          playlist_id: string
+          resource_id: string
+          position?: number
+        }
+        Update: {
+          playlist_id?: string
+          resource_id?: string
+          position?: number
+        }
+        Relationships: []
+      }
+      library_progress: {
+        Row: {
+          user_id: string
+          resource_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          resource_id: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          resource_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       practice_checkins: {
         Row: {
           check_date: string
@@ -306,6 +486,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_library_admin: {
+        Args: never
+        Returns: boolean
+      }
       end_relationship: {
         Args: { _outcome: string }
         Returns: undefined
