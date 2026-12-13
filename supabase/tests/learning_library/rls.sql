@@ -36,7 +36,7 @@ SELECT expect_fail('admin cannot publish an outside source without consent',
 SELECT expect_ok('admin keeps an outside draft without consent',
  $$INSERT INTO public.library_resources (slug, title, source_type, media_kind, external_url, status, created_by)
    VALUES ('ext-draft','Draft outside','external','video','https://youtu.be/draft','draft','00000000-0000-0000-0000-000000000001')$$);
-SELECT expect_ok('admin creates a topic', $$INSERT INTO public.library_topics (slug,name) VALUES ('marriage','Marriage')$$);
+SELECT expect_ok('admin creates a new topic', $$INSERT INTO public.library_topics (slug,name) VALUES ('stewardship','Stewardship')$$);
 SELECT expect_ok('admin creates a playlist', $$INSERT INTO public.library_playlists (slug,title,published) VALUES ('marriage-start','Starting a marriage well', true)$$);
 RESET ROLE;
 
@@ -68,7 +68,7 @@ SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003'
 SELECT expect_rows('member sees only published resources (drafts and submissions hidden)',
  $$SELECT id FROM public.library_resources$$, 1);
 SELECT expect_rows('member sees the published playlist', $$SELECT id FROM public.library_playlists$$, 1);
-SELECT expect_rows('member sees topics', $$SELECT slug FROM public.library_topics$$, 1);
+SELECT expect_rows('member sees the 4 seeded topics plus the new one', $$SELECT slug FROM public.library_topics$$, 5);
 SELECT expect_ok('member records progress on a resource',
  $$INSERT INTO public.library_progress (user_id, resource_id, status) VALUES ('00000000-0000-0000-0000-000000000003','aaaaaaaa-0000-0000-0000-000000000001','started')$$);
 SELECT expect_fail('member cannot record progress for someone else',

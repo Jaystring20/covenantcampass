@@ -179,6 +179,9 @@ function HistoryPage() {
           <Link to="/practice" className="text-primary hover:underline">
             Daily practice →
           </Link>
+          <Link to="/library" className="text-primary hover:underline">
+            Learning library →
+          </Link>
         </p>
 
         {isLoading && <p className="mt-8 text-muted-foreground">Loading…</p>}

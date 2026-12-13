@@ -177,3 +177,11 @@ CREATE POLICY "own library progress only" ON public.library_progress FOR ALL TO 
 --   insert into public.app_admins (user_id)
 --   select id from auth.users where email = '<admin email>'
 --   on conflict do nothing;
+
+-- Starting topics. Safe to re-run; the admin can rename or add topics later.
+INSERT INTO public.library_topics (slug, name, description, sort_order) VALUES
+  ('marriage', 'Marriage', 'Building a covenant marriage that lasts.', 1),
+  ('family', 'Family', 'Growing together as a household.', 2),
+  ('parenting', 'Parenting', 'Guiding children with patience and clarity.', 3),
+  ('raising-godly-children', 'Raising godly children', 'Forming faith and character from childhood.', 4)
+ON CONFLICT (slug) DO NOTHING;

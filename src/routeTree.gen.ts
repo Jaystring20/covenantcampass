@@ -15,9 +15,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated/history'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
+import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedPracticeRouteImport } from './routes/_authenticated/practice'
 import { Route as AuthenticatedRevealRouteImport } from './routes/_authenticated/reveal'
+import { Route as AuthenticatedAdminLibraryRouteImport } from './routes/_authenticated/admin.library'
 import { Route as AuthenticatedAssessModuleRouteImport } from './routes/_authenticated/assess.$module'
+import { Route as AuthenticatedLibrarySlugRouteImport } from './routes/_authenticated/library.$slug'
+import { Route as AuthenticatedLibrarySubmitRouteImport } from './routes/_authenticated/library.submit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,6 +52,11 @@ const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
   path: '/journey',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPracticeRoute = AuthenticatedPracticeRouteImport.update({
   id: '/practice',
   path: '/practice',
@@ -58,11 +67,29 @@ const AuthenticatedRevealRoute = AuthenticatedRevealRouteImport.update({
   path: '/reveal',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminLibraryRoute =
+  AuthenticatedAdminLibraryRouteImport.update({
+    id: '/admin/library',
+    path: '/admin/library',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAssessModuleRoute =
   AuthenticatedAssessModuleRouteImport.update({
     id: '/assess/$module',
     path: '/assess/$module',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLibrarySlugRoute =
+  AuthenticatedLibrarySlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedLibraryRoute,
+  } as any)
+const AuthenticatedLibrarySubmitRoute =
+  AuthenticatedLibrarySubmitRouteImport.update({
+    id: '/submit',
+    path: '/submit',
+    getParentRoute: () => AuthenticatedLibraryRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -71,9 +98,13 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
+  '/library': typeof AuthenticatedLibraryRouteWithChildren
   '/practice': typeof AuthenticatedPracticeRoute
   '/reveal': typeof AuthenticatedRevealRoute
+  '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/assess/$module': typeof AuthenticatedAssessModuleRoute
+  '/library/$slug': typeof AuthenticatedLibrarySlugRoute
+  '/library/submit': typeof AuthenticatedLibrarySubmitRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -81,9 +112,13 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/journey': typeof AuthenticatedJourneyRoute
+  '/library': typeof AuthenticatedLibraryRouteWithChildren
   '/practice': typeof AuthenticatedPracticeRoute
   '/reveal': typeof AuthenticatedRevealRoute
+  '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/assess/$module': typeof AuthenticatedAssessModuleRoute
+  '/library/$slug': typeof AuthenticatedLibrarySlugRoute
+  '/library/submit': typeof AuthenticatedLibrarySubmitRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,9 +128,13 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
+  '/_authenticated/library': typeof AuthenticatedLibraryRouteWithChildren
   '/_authenticated/practice': typeof AuthenticatedPracticeRoute
   '/_authenticated/reveal': typeof AuthenticatedRevealRoute
+  '/_authenticated/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/_authenticated/assess/$module': typeof AuthenticatedAssessModuleRoute
+  '/_authenticated/library/$slug': typeof AuthenticatedLibrarySlugRoute
+  '/_authenticated/library/submit': typeof AuthenticatedLibrarySubmitRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,9 +144,13 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/history'
     | '/journey'
+    | '/library'
     | '/practice'
     | '/reveal'
+    | '/admin/library'
     | '/assess/$module'
+    | '/library/$slug'
+    | '/library/submit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,9 +158,13 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/history'
     | '/journey'
+    | '/library'
     | '/practice'
     | '/reveal'
+    | '/admin/library'
     | '/assess/$module'
+    | '/library/$slug'
+    | '/library/submit'
   id:
     | '__root__'
     | '/'
@@ -126,9 +173,13 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/history'
     | '/_authenticated/journey'
+    | '/_authenticated/library'
     | '/_authenticated/practice'
     | '/_authenticated/reveal'
+    | '/_authenticated/admin/library'
     | '/_authenticated/assess/$module'
+    | '/_authenticated/library/$slug'
+    | '/_authenticated/library/submit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -181,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJourneyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/library': {
+      id: '/_authenticated/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AuthenticatedLibraryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/practice': {
       id: '/_authenticated/practice'
       path: '/practice'
@@ -195,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRevealRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/library': {
+      id: '/_authenticated/admin/library'
+      path: '/admin/library'
+      fullPath: '/admin/library'
+      preLoaderRoute: typeof AuthenticatedAdminLibraryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/assess/$module': {
       id: '/_authenticated/assess/$module'
       path: '/assess/$module'
@@ -202,15 +267,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssessModuleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/library/$slug': {
+      id: '/_authenticated/library/$slug'
+      path: '/$slug'
+      fullPath: '/library/$slug'
+      preLoaderRoute: typeof AuthenticatedLibrarySlugRouteImport
+      parentRoute: typeof AuthenticatedLibraryRoute
+    }
+    '/_authenticated/library/submit': {
+      id: '/_authenticated/library/submit'
+      path: '/submit'
+      fullPath: '/library/submit'
+      preLoaderRoute: typeof AuthenticatedLibrarySubmitRouteImport
+      parentRoute: typeof AuthenticatedLibraryRoute
+    }
   }
 }
+
+interface AuthenticatedLibraryRouteChildren {
+  AuthenticatedLibrarySlugRoute: typeof AuthenticatedLibrarySlugRoute
+  AuthenticatedLibrarySubmitRoute: typeof AuthenticatedLibrarySubmitRoute
+}
+
+const AuthenticatedLibraryRouteChildren: AuthenticatedLibraryRouteChildren = {
+  AuthenticatedLibrarySlugRoute: AuthenticatedLibrarySlugRoute,
+  AuthenticatedLibrarySubmitRoute: AuthenticatedLibrarySubmitRoute,
+}
+
+const AuthenticatedLibraryRouteWithChildren =
+  AuthenticatedLibraryRoute._addFileChildren(AuthenticatedLibraryRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
+  AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRouteWithChildren
   AuthenticatedPracticeRoute: typeof AuthenticatedPracticeRoute
   AuthenticatedRevealRoute: typeof AuthenticatedRevealRoute
+  AuthenticatedAdminLibraryRoute: typeof AuthenticatedAdminLibraryRoute
   AuthenticatedAssessModuleRoute: typeof AuthenticatedAssessModuleRoute
 }
 
@@ -218,8 +312,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
+  AuthenticatedLibraryRoute: AuthenticatedLibraryRouteWithChildren,
   AuthenticatedPracticeRoute: AuthenticatedPracticeRoute,
   AuthenticatedRevealRoute: AuthenticatedRevealRoute,
+  AuthenticatedAdminLibraryRoute: AuthenticatedAdminLibraryRoute,
   AuthenticatedAssessModuleRoute: AuthenticatedAssessModuleRoute,
 }
 
