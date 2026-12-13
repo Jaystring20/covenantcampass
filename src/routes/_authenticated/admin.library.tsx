@@ -144,6 +144,12 @@ function AdminLibraryPage() {
         </div>
       </section>
 
+      <PlaylistManager
+        topics={data?.topics ?? []}
+        resources={(data?.items ?? []).filter((i) => i.status === "published")}
+        onChanged={refresh}
+      />
+
       <section className="mt-10">
         <h2 className="text-xl font-semibold">Published ({live.length})</h2>
         <div className="mt-3 space-y-4">
@@ -364,6 +370,178 @@ function AddOutsideSource({ onAdded }: { onAdded: () => Promise<void> }) {
         <Button variant="outline" onClick={() => void add(false)} disabled={!valid || busy}>
           Save as draft
         </Button>
+      </div>
+    </section>
+  );
+}
+
+type PlaylistRow = {
+  id: string;
+  title: string;
+  description: string;
+  topic_slug: string | null;
+  published: boolean;
+  library_playlist_items: { resource_id: string; position: number }[];
+};
+
+function PlaylistManager({
+  topics,
+  resources,
+  onChanged,
+}: {
+  topics: Topic[];
+  resources: Item[];
+  onChanged: () => Promise<void>;
+}) {
+  const qc = useQueryClient();
+  const { data: playlists = [] } = useQuery({
+    queryKey: ["admin-playlists"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("library_playlists")
+        .select(
+          "id, title, description, topic_slug, published, library_playlist_items(resource_id, position)",
+        )
+        .order("sort_order");
+      if (error) throw error;
+      return (data ?? []) as unknown as PlaylistRow[];
+    },
+  });
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [topic, setTopic] = useState("");
+
+  async function refreshAll() {
+    await qc.invalidateQueries({ queryKey: ["admin-playlists"] });
+    await onChanged();
+  }
+
+  async function createPlaylist() {
+    const base = title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60);
+    const slug = `${base || "playlist"}-${Math.random().toString(36).slice(2, 6)}`;
+    const { error } = await supabase.from("library_playlists").insert({
+      slug,
+      title: title.trim(),
+      description: description.trim(),
+      topic_slug: topic || null,
+      published: false,
+    });
+    if (error) toast.error(error.message);
+    else {
+      setTitle("");
+      setDescription("");
+      setTopic("");
+      toast.success("Playlist created. Add items, then publish it.");
+      await refreshAll();
+    }
+  }
+
+  async function togglePublished(p: PlaylistRow) {
+    const { error } = await supabase
+      .from("library_playlists")
+      .update({ published: !p.published })
+      .eq("id", p.id);
+    if (error) toast.error(error.message);
+    else await refreshAll();
+  }
+
+  async function toggleItem(p: PlaylistRow, resourceId: string, on: boolean) {
+    const result = on
+      ? await supabase.from("library_playlist_items").insert({
+          playlist_id: p.id,
+          resource_id: resourceId,
+          position: p.library_playlist_items.length,
+        })
+      : await supabase
+          .from("library_playlist_items")
+          .delete()
+          .eq("playlist_id", p.id)
+          .eq("resource_id", resourceId);
+    if (result.error) toast.error(result.error.message);
+    else await refreshAll();
+  }
+
+  return (
+    <section className="mt-10">
+      <h2 className="text-xl font-semibold">Playlists</h2>
+
+      <div className="mt-3 rounded-2xl bg-card p-5 shadow-soft">
+        <p className="text-sm font-semibold">New playlist</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Input label="Title" value={title} onChange={setTitle} />
+          <label className="block">
+            <span className="text-sm font-semibold">Topic</span>
+            <select
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+            >
+              <option value="">No topic</option>
+              {topics.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sm:col-span-2">
+            <Input label="Description" value={description} onChange={setDescription} />
+          </div>
+        </div>
+        <div className="mt-4">
+          <Button onClick={() => void createPlaylist()} disabled={!title.trim()}>
+            Create playlist
+          </Button>
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-4">
+        {playlists.map((p) => {
+          const included = new Set(p.library_playlist_items.map((i) => i.resource_id));
+          const cannotPublish = !p.published && included.size === 0;
+          return (
+            <article key={p.id} className="rounded-2xl bg-card p-5 shadow-soft">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold">{p.title}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {p.published ? "Published" : "Not published"} · {included.size} items
+                  </p>
+                </div>
+                <Button
+                  variant={p.published ? "outline" : "default"}
+                  onClick={() => void togglePublished(p)}
+                  disabled={cannotPublish}
+                  title={cannotPublish ? "Add at least one published resource first" : undefined}
+                >
+                  {p.published ? "Unpublish" : "Publish"}
+                </Button>
+              </div>
+              <div className="mt-3 space-y-2">
+                {resources.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Publish a resource first, then add it here.
+                  </p>
+                )}
+                {resources.map((r) => (
+                  <label key={r.id} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={included.has(r.id)}
+                      onChange={(e) => void toggleItem(p, r.id, e.target.checked)}
+                    />
+                    {r.title}
+                  </label>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
