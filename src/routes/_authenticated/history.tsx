@@ -1,5 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { format } from "date-fns";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Minus } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
@@ -23,7 +33,20 @@ export const Route = createFileRoute("/_authenticated/history")({
   component: HistoryPage,
 });
 
+const AREA_COLOURS = [
+  "oklch(0.54 0.14 38)",
+  "oklch(0.5 0.06 245)",
+  "oklch(0.55 0.11 150)",
+  "oklch(0.72 0.14 75)",
+  "oklch(0.55 0.2 27)",
+  "oklch(0.5 0.12 300)",
+  "oklch(0.6 0.1 190)",
+  "oklch(0.45 0.05 110)",
+];
+
 function Trend({ versions }: { versions: Version[] }) {
+  const [metric, setMetric] = useState<"satisfaction" | "importance">("satisfaction");
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
   const names = [
     ...new Set(
       versions.flatMap((v) => ((v.answers as WheelAnswers).domains ?? []).map((d) => d.name)),
@@ -31,63 +54,149 @@ function Trend({ versions }: { versions: Version[] }) {
   ];
   const cols = versions;
   const valueFor = (name: string, v: Version) =>
-    ((v.answers as WheelAnswers).domains ?? []).find((d) => d.name === name)?.satisfaction;
+    ((v.answers as WheelAnswers).domains ?? []).find((d) => d.name === name)?.[metric];
+  const chartData = cols.map((v) => {
+    const row: Record<string, string | number> = { date: format(new Date(v.at), "d MMM yy") };
+    names.forEach((n) => {
+      const val = valueFor(n, v);
+      if (val !== undefined) row[n] = val;
+    });
+    return row;
+  });
+  const toggle = (name: string) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[32rem] text-sm">
-        <thead>
-          <tr className="text-left text-muted-foreground">
-            <th className="sticky left-0 z-10 bg-card py-2 pr-4 text-left font-medium">Domain</th>
-            {cols.map((v, i) => (
-              <th key={i} className="px-2 py-2 text-right font-medium">
-                {format(new Date(v.at), "d MMM yy")}
-              </th>
-            ))}
-            <th className="py-2 pl-4 text-right font-medium">Change</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {names.map((name) => {
-            const first = valueFor(name, cols[0]!);
-            const last = valueFor(name, cols[cols.length - 1]!);
-            const diff = first !== undefined && last !== undefined ? last - first : undefined;
-            return (
-              <tr key={name}>
-                <td className="sticky left-0 z-10 bg-card py-2 pr-4">{name}</td>
-                {cols.map((v, i) => (
-                  <td key={i} className="px-2 py-2 text-right tabular-nums">
-                    {valueFor(name, v) ?? "–"}
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Show</span>
+        {(["satisfaction", "importance"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={metric === m}
+            onClick={() => setMetric(m)}
+            className={
+              "rounded-full px-3 py-1 capitalize " +
+              (metric === m ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70")
+            }
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[32rem] text-sm">
+          <thead>
+            <tr className="text-left text-muted-foreground">
+              <th className="sticky left-0 z-10 bg-card py-2 pr-4 text-left font-medium">Area</th>
+              {cols.map((v, i) => (
+                <th key={i} className="px-2 py-2 text-right font-medium">
+                  {format(new Date(v.at), "d MMM yy")}
+                </th>
+              ))}
+              <th className="py-2 pl-4 text-right font-medium">Change</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {names.map((name) => {
+              const first = valueFor(name, cols[0]!);
+              const last = valueFor(name, cols[cols.length - 1]!);
+              const diff = first !== undefined && last !== undefined ? last - first : undefined;
+              return (
+                <tr key={name}>
+                  <td className="sticky left-0 z-10 bg-card py-2 pr-4">{name}</td>
+                  {cols.map((v, i) => (
+                    <td key={i} className="px-2 py-2 text-right tabular-nums">
+                      {valueFor(name, v) ?? "–"}
+                    </td>
+                  ))}
+                  <td className="py-2 pl-4 text-right">
+                    {diff === undefined ? (
+                      "–"
+                    ) : diff > 0 ? (
+                      <span className="inline-flex items-center text-success">
+                        <ArrowUp className="mr-1 h-3.5 w-3.5" />+{diff}
+                      </span>
+                    ) : diff < 0 ? (
+                      <span className="inline-flex items-center text-destructive">
+                        <ArrowDown className="mr-1 h-3.5 w-3.5" />
+                        {diff}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center text-muted-foreground">
+                        <Minus className="mr-1 h-3.5 w-3.5" />0
+                      </span>
+                    )}
                   </td>
-                ))}
-                <td className="py-2 pl-4 text-right">
-                  {diff === undefined ? (
-                    "–"
-                  ) : diff > 0 ? (
-                    <span className="inline-flex items-center text-success">
-                      <ArrowUp className="mr-1 h-3.5 w-3.5" />+{diff}
-                    </span>
-                  ) : diff < 0 ? (
-                    <span className="inline-flex items-center text-destructive">
-                      <ArrowDown className="mr-1 h-3.5 w-3.5" />
-                      {diff}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center text-muted-foreground">
-                      <Minus className="mr-1 h-3.5 w-3.5" />0
-                    </span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Satisfaction scores (1–10) for each saved version. Only your own answers are shown.
-      </p>
-      {cols.length > 2 && (
-        <p className="mt-1 text-xs text-muted-foreground sm:hidden">
-          Swipe sideways to see every saved version →
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {cols.length >= 2 ? (
+        <div className="mt-8">
+          <p className="text-sm font-semibold">Over time ({metric}, 1 to 10)</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {names.map((name, i) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={!hidden.has(name)}
+                onClick={() => toggle(name)}
+                className={
+                  "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs " +
+                  (hidden.has(name) ? "bg-muted text-muted-foreground" : "bg-card shadow-soft")
+                }
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={{ background: AREA_COLOURS[i % AREA_COLOURS.length] }}
+                />
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 h-72">
+            <ResponsiveContainer>
+              <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" />
+                <XAxis dataKey="date" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
+                <YAxis
+                  domain={[1, 10]}
+                  ticks={[1, 3, 5, 7, 10]}
+                  tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                  width={28}
+                />
+                <Tooltip />
+                {names.map((name, i) =>
+                  hidden.has(name) ? null : (
+                    <Line
+                      key={name}
+                      type="monotone"
+                      dataKey={name}
+                      stroke={AREA_COLOURS[i % AREA_COLOURS.length]}
+                      strokeWidth={2}
+                      dot={{ r: 3 }}
+                      connectNulls
+                    />
+                  ),
+                )}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-6 text-sm text-muted-foreground">
+          The chart over time appears after the second saved version. Retake this assessment to
+          compare.
         </p>
       )}
     </div>
