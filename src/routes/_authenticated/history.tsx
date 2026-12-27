@@ -21,6 +21,7 @@ import {
   type WheelAnswers,
 } from "@/lib/frameworks";
 import { loadHistory, sinceLast, summarize, type Version } from "@/lib/growth";
+import { wheelToCsv } from "@/lib/wheel";
 import { PRIVACY_SHORT } from "@/lib/privacy";
 
 export const Route = createFileRoute("/_authenticated/history")({
@@ -90,6 +91,23 @@ function Trend({ versions }: { versions: Version[] }) {
         ))}
       </div>
 
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          className="text-sm text-primary hover:underline"
+          onClick={() => {
+            const blob = new Blob([wheelToCsv(versions)], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "wheel-of-life-history.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+        >
+          Download my history (CSV)
+        </button>
+      </div>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[32rem] text-sm">
           <thead>

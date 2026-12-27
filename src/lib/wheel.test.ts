@@ -38,3 +38,17 @@ describe("matchArea", () => {
     ).toBeUndefined();
   });
 });
+
+describe("wheelToCsv", () => {
+  it("writes one row per area per version, with a header", async () => {
+    const { wheelToCsv } = await import("./wheel");
+    const csv = wheelToCsv([
+      {
+        at: "2026-01-05T10:00:00Z",
+        answers: { domains: [{ id: "d0", name: 'Faith, "hope"', satisfaction: 6, importance: 9 }] },
+      },
+    ]);
+    expect(csv.split("\r\n")[0]).toBe('"Date","Area","Satisfaction (1-10)","Importance (1-10)"');
+    expect(csv.split("\r\n")[1]).toBe('"2026-01-05","Faith, ""hope""","6","9"');
+  });
+});

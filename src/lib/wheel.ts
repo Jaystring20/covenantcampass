@@ -27,3 +27,16 @@ export function wheelChanges(prev: WheelState, last: WheelState): string[] {
     return out;
   });
 }
+
+/** One CSV row per area per saved version: date, area, satisfaction, importance. Values are quoted and escaped. */
+export function wheelToCsv(versions: { at: string; answers: unknown }[]): string {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [["Date", "Area", "Satisfaction (1-10)", "Importance (1-10)"].map(esc).join(",")];
+  for (const v of versions) {
+    const domains = (v.answers as WheelState)?.domains ?? [];
+    for (const d of domains) {
+      rows.push([v.at.slice(0, 10), d.name, d.satisfaction, d.importance].map(esc).join(","));
+    }
+  }
+  return rows.join("\r\n") + "\r\n";
+}
