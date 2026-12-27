@@ -1,9 +1,18 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
-  FORCED_CONFIG, LIKERT_CONFIG, dimLabel, scoreForced, scoreLikert,
-  type ForcedAnswers, type LikertAnswers, type ModuleId, type ValuesAnswers, type WheelAnswers,
+  FORCED_CONFIG,
+  LIKERT_CONFIG,
+  dimLabel,
+  scoreForced,
+  scoreLikert,
+  type ForcedAnswers,
+  type LikertAnswers,
+  type ModuleId,
+  type ValuesAnswers,
+  type WheelAnswers,
 } from "@/lib/frameworks";
 import type { VisionAnswers } from "@/lib/frameworks/vision";
+import { wheelChanges } from "@/lib/wheel";
 
 export type Version = { module: ModuleId; answers: unknown; at: string; current: boolean };
 
@@ -13,16 +22,32 @@ export async function loadHistory(): Promise<{ versions: Version[]; inProgress: 
   if (!uid) throw new Error("Not signed in");
   const [{ data: hist, error: e1 }, { data: resp, error: e2 }] = await Promise.all([
     supabase.from("assessment_history").select("module, answers, completed_at").eq("user_id", uid),
-    supabase.from("assessment_responses").select("module, answers, status, updated_at").eq("user_id", uid),
+    supabase
+      .from("assessment_responses")
+      .select("module, answers, status, updated_at")
+      .eq("user_id", uid),
   ]);
   if (e1) throw e1;
   if (e2) throw e2;
   const versions: Version[] = [
-    ...(hist ?? []).map((h) => ({ module: h.module as ModuleId, answers: h.answers, at: h.completed_at, current: false })),
-    ...(resp ?? []).filter((r) => r.status === "completed")
-      .map((r) => ({ module: r.module as ModuleId, answers: r.answers, at: r.updated_at, current: true })),
+    ...(hist ?? []).map((h) => ({
+      module: h.module as ModuleId,
+      answers: h.answers,
+      at: h.completed_at,
+      current: false,
+    })),
+    ...(resp ?? [])
+      .filter((r) => r.status === "completed")
+      .map((r) => ({
+        module: r.module as ModuleId,
+        answers: r.answers,
+        at: r.updated_at,
+        current: true,
+      })),
   ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
-  const inProgress = (resp ?? []).filter((r) => r.status !== "completed").map((r) => r.module as ModuleId);
+  const inProgress = (resp ?? [])
+    .filter((r) => r.status !== "completed")
+    .map((r) => r.module as ModuleId);
   return { versions, inProgress };
 }
 
@@ -63,13 +88,8 @@ export function summarize(module: ModuleId, answers: unknown): string {
 /** What changed between the two most recent versions. */
 export function sinceLast(module: ModuleId, prev: unknown, last: unknown): string {
   if (module === "wheel") {
-    const p = (prev as WheelAnswers).domains ?? [];
-    const l = (last as WheelAnswers).domains ?? [];
-    const changes = l.flatMap((d) => {
-      const before = p.find((x) => x.name === d.name);
-      return before && before.satisfaction !== d.satisfaction ? [`${d.name} ${before.satisfaction} → ${d.satisfaction}`] : [];
-    });
-    return changes.length ? changes.join(" · ") : "No change in satisfaction scores";
+    const changes = wheelChanges(prev as WheelAnswers, last as WheelAnswers);
+    return changes.length ? changes.join(" · ") : "No change in the wheel scores";
   }
   if (module === "values") {
     const p = new Set((prev as ValuesAnswers).top5 ?? []);
@@ -77,7 +97,12 @@ export function sinceLast(module: ModuleId, prev: unknown, last: unknown): strin
     const added = [...l].filter((v) => !p.has(v));
     const removed = [...p].filter((v) => !l.has(v));
     if (!added.length && !removed.length) return "Same top five values";
-    return [added.length ? `New: ${added.join(", ")}` : "", removed.length ? `Dropped: ${removed.join(", ")}` : ""].filter(Boolean).join(" · ");
+    return [
+      added.length ? `New: ${added.join(", ")}` : "",
+      removed.length ? `Dropped: ${removed.join(", ")}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
   if (module === "love" || module === "apology" || module === "money" || module === "conflict") {
     const before = summarize(module, prev);
@@ -86,4 +111,3 @@ export function sinceLast(module: ModuleId, prev: unknown, last: unknown): strin
   }
   return "";
 }
-
