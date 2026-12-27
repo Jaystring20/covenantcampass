@@ -123,7 +123,7 @@ Buttons on the screen:
 
 **Comparison:**
 - Results are compared only after both partners tap "Ready to Reveal". The reveal calls the database function `revealed_responses()`, which raises "Reveal is still locked" unless both partners are ready.
-- Partners are matched by area name, not by area id.
+- Partners are matched by area. Default areas match by their fixed id (d0 to d7), so a renamed default still pairs up. Custom areas match by name, ignoring case and spaces at the ends.
 
 **What each partner can see of the other:**
 
@@ -151,11 +151,12 @@ Buttons on the screen:
 **Saving while working:** Each slider change or name change is saved straight away. The status stays "in progress" until "Save & finish" is tapped, which sets it to "completed".
 
 **How change over time is shown (`/history`):**
-- **Trend table (Wheel of Life only):** one column per saved version, dated "d MMM yy". One row per area name. The cells show **satisfaction** scores only.
+- **Trend table (Wheel of Life only):** one column per saved version, dated "d MMM yy". One row per area name. A switch shows either **satisfaction** or **importance** scores.
 - **Change column:** the last version's satisfaction minus the first version's, for each area. Shown as "+n" in the success colour, "−n" in the destructive colour, or "0" in the muted colour. Shows "–" when an area is missing from either version.
-- **"Since last time":** lists each area whose satisfaction changed between the last two versions, as "Area a → b", joined by " · ". If nothing changed it says "No change in satisfaction scores".
-- **Importance over time:** **Not found** in the history view. Importance is saved but not compared over time.
-- **Chart over time:** **Not found.** The history view uses a table, not a chart.
+- **"Since last time":** lists each area whose satisfaction or importance changed between the last two versions, as "Area a → b" (satisfaction) or "Area importance a → b" (importance), joined by " · ". If nothing changed it says "No change in the wheel scores".
+- **Chart over time:** a line chart of the saved versions, with one line per area. Each area can be shown or hidden, and the switch changes the chart between satisfaction and importance. The chart appears after the second saved version; before that the page asks the person to retake.
+- **Download:** "Download my history (CSV)" saves one row per area per version (date, area, satisfaction, importance).
+- **Saved version count:** the assessment page shows how many versions are saved and when the last one was saved.
 
 ---
 
@@ -203,7 +204,9 @@ Each entry in `domains`:
 - Change arrows: `--success` for increases, `--destructive` for decreases, muted for no change.
 - "Since last time" box: warm background.
 
-**Chart type:** a **radar (spider) chart** with one axis per area, scaled 0 to 10, with a legend. **Not found:** any other chart for this module.
+**Chart types:**
+- Reveal: a **radar (spider) chart** with one axis per area, scaled 0 to 10, with a legend.
+- Growth history: a **line chart** over saved versions, scaled 1 to 10, with one coloured line per area.
 
 **Layout:**
 - Assessment page: one card per area, with the area name in the display font at the top, and two labelled sliders below it. Each slider shows its value as "n/10". Buttons sit at the bottom.
@@ -215,19 +218,22 @@ Each entry in `domains`:
 
 ## 10. Gaps
 
-Items that are unfinished, missing or unverified:
+Status after the gap-fixing work on branch `claude/wheel-gaps`:
 
-1. **No score-range feedback, advice, scriptures or suggested actions.** Not found.
-2. **No totals or averages.** Not found. Each area is only compared on its own.
-3. **Matching is by exact name.** A custom area named slightly differently from the partner's will not be compared or flagged.
-4. **No history chart.** Growth history is a table only.
-5. **Importance is not tracked over time** in the history view.
-6. **Retaking has no server-side lock check in the retake function itself.** The app hides the "Retake" button when locked. Whether the database lock trigger also blocks the retake update was not verified from the code.
-7. **No planned or unfinished items for this module** were found by searching the code, docs and migrations for TODO, FIXME, "planned", "coming soon" and "later".
-8. **Retake count and retake dates are not shown** on the module page, only in the history table.
-9. **No export or print** of wheel results: **Not found.**
+1. **No score-range feedback, advice or suggested actions.** Still open. Not found in the code. Needs content decisions (see below).
+2. **No scriptures per score range.** Still open. Not found in the code. Needs content decisions (see below).
+3. **No totals or averages.** Not a gap in the product: the areas are meant to be read separately. Left as is.
+4. **Matching by exact name.** Fixed for default areas (matched by id). Custom areas still match by name only, by design.
+5. **No history chart.** Fixed: a line chart over saved versions, with each area able to be shown or hidden.
+6. **Importance not tracked over time.** Fixed: importance can be viewed in the trend table and chart, and appears in "Since last time".
+7. **No planned or unfinished items** were found by searching the code, docs and migrations for TODO, FIXME, "planned", "coming soon" and "later".
+8. **Retake count and dates not shown on the module page.** Fixed: the assessment page shows the saved version count and last-saved date.
+9. **No export or print.** Fixed for history: "Download my history (CSV)". Printing is not implemented.
+10. **Retake lock.** An earlier version of this document said this was unverified. It is verified: the database guard trigger `trg_guard_locked` runs before insert, update and delete on `assessment_responses`, and raises an error when the person is locked. The retake function updates that table, so a locked retake fails and its history insert is rolled back in the same transaction.
 
----
+**Decisions needed before items 1 and 2 can be built:**
+- Which wording to use for each score range (for example 1 to 3, 4 to 6, 7 to 10), and whether it is written by the team or by you.
+- Whether scripture is included, and if so which translation. Scripture text from a copyrighted translation needs permission; a public-domain translation such as the King James Version can be quoted directly.
 
 ## Personal saved results
 
